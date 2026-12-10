@@ -1,0 +1,133 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { useToast } from "@/components/toast";
+import { Button, Card, PageHead, Skeleton, cx } from "@/components/ui";
+import { addDays, createProject, formatDate, isoDate, money } from "@/lib/logic";
+import { STUDIO } from "@/lib/seed";
+import { SECTOR_LIST, SECTORS } from "@/lib/sectors";
+import { useStore } from "@/lib/store";
+import type { SectorId } from "@/lib/types";
+
+const input = "min-h-11 w-full rounded-xl border border-line bg-card px-3 text-base";
+
+function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[13px] font-medium text-mute">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+export default function NewProject() {
+  // Dates depend on "today", so the form renders only in the browser.
+  return useStore().ready ? <NewProjectForm /> : <Skeleton />;
+}
+
+function NewProjectForm() {
+  const { addProject, projects } = useStore();
+  const router = useRouter();
+  const toast = useToast();
+  const [f, setF] = useState({
+    company: "Juniper Yoga",
+    contact: "Anika Rao",
+    email: "anika@juniper.example",
+    title: "Booking website",
+    sector: "web" as SectorId,
+    total: 90000,
+    startDate: isoDate(),
+    weeks: 6,
+    lead: "Riya",
+  });
+  const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
+  const pack = SECTORS[f.sector];
+  const valid = f.company.trim() && f.contact.trim() && f.title.trim() && f.total > 0 && f.weeks > 0;
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!valid) return;
+    const next = 145 + projects.length;
+    const p = createProject({ ...f, owner: STUDIO.owner }, next);
+    addProject(p);
+    toast(`${f.company} is set up. Their portal link is ready.`);
+    router.push(`/studio/projects/${p.id}`);
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-6">
+      <PageHead title="New project" sub="Fill this in once. AfterYes builds the contract, welcome page, invoices and client portal from it." />
+
+      <Card>
+        <h2 className="text-lg font-semibold">1. Pick a sector</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="radiogroup" aria-label="Sector">
+          {SECTOR_LIST.map((s) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={f.sector === s.id}
+              key={s.id}
+              onClick={() => set("sector", s.id)}
+              className={cx(
+                "flex flex-col gap-1 rounded-2xl border p-4 text-left transition",
+                f.sector === s.id ? "border-acc ring-1 ring-acc" : "border-line hover:bg-panel",
+              )}
+            >
+              <b className="text-[15px]">{s.name}</b>
+              <span className="text-[13px] text-mute">{s.blurb}</span>
+            </button>
+          ))}
+        </div>
+      </Card>
+
+      <Card>
+        <h2 className="text-lg font-semibold">2. Client and project</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Field id="company" label="Client company"><input id="company" className={input} value={f.company} onChange={(e) => set("company", e.target.value)} required /></Field>
+          <Field id="contact" label="Contact person"><input id="contact" className={input} value={f.contact} onChange={(e) => set("contact", e.target.value)} required /></Field>
+          <Field id="email" label="Contact email"><input id="email" type="email" className={input} value={f.email} onChange={(e) => set("email", e.target.value)} /></Field>
+          <Field id="title" label="Project name"><input id="title" className={input} value={f.title} onChange={(e) => set("title", e.target.value)} required /></Field>
+          <Field id="total" label="Total fee (₹)"><input id="total" type="number" min={1000} step={1000} className={input} value={f.total} onChange={(e) => set("total", Number(e.target.value))} required /></Field>
+          <Field id="lead" label="Project lead"><input id="lead" className={input} value={f.lead} onChange={(e) => set("lead", e.target.value)} /></Field>
+          <Field id="start" label="Start date"><input id="start" type="date" className={input} value={f.startDate} onChange={(e) => set("startDate", e.target.value)} required /></Field>
+          <Field id="weeks" label="Length in weeks"><input id="weeks" type="number" min={1} max={52} className={input} value={f.weeks} onChange={(e) => set("weeks", Number(e.target.value))} required /></Field>
+        </div>
+      </Card>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <h2 className="text-[15px] font-semibold">Milestones</h2>
+          <ol className="mt-3 flex flex-col gap-2 text-sm">
+            {pack.milestones.map((m, i) => (
+              <li key={m} className="flex justify-between gap-3">
+                <span>{i + 1}. {m}</span>
+                <span className="whitespace-nowrap text-mute">{formatDate(addDays(f.startDate, Math.round(((i + 1) * f.weeks * 7) / pack.milestones.length)))}</span>
+              </li>
+            ))}
+          </ol>
+        </Card>
+        <Card>
+          <h2 className="text-[15px] font-semibold">Client approvals</h2>
+          <ul className="mt-3 flex flex-col gap-2 text-sm">{pack.approvals.map((a) => <li key={a}>{a}</li>)}</ul>
+        </Card>
+        <Card>
+          <h2 className="text-[15px] font-semibold">Invoices</h2>
+          <ul className="mt-3 flex flex-col gap-2 text-sm">
+            {[["Deposit", 40], ["Midway", 30], ["On launch", 30]].map(([l, pc]) => (
+              <li key={l} className="flex justify-between gap-3"><span>{l}, {pc}%</span><span className="whitespace-nowrap tabular-nums">{money((f.total * Number(pc)) / 100)}</span></li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+
+      <Card className="flex flex-wrap items-center gap-4">
+        <div className="flex-1">
+          <h2 className="text-[15px] font-semibold">Ready to send</h2>
+          <p className="text-[13px] text-mute">A contract with {pack.clauses.length} clauses, a welcome page, 3 invoices and a portal link for {f.contact || "the client"}.</p>
+        </div>
+        <Button type="submit" variant="accent" disabled={!valid}>Create project</Button>
+      </Card>
+    </form>
+  );
+}

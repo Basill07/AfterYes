@@ -6,6 +6,12 @@ AfterYes is a client portal for studios and freelancers. You fill in a project o
 
 > Portfolio project, in progress.
 
+## Screenshots
+
+| Agency dashboard | Client portal |
+| --- | --- |
+| ![Agency dashboard](docs/screenshots/01-agency-dashboard.png) | ![Client portal](docs/screenshots/04-client-home.png) |
+
 ## Features
 
 - **Two sides of one project:** an agency dashboard and the client portal it creates
