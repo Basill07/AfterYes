@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<p><img src="public/brand/logo-light.svg" alt="AfterYes" height="48"></p>
 
-## Getting Started
+**Everything your client needs after they say yes.**
 
-First, run the development server:
+AfterYes is a client portal for studios and freelancers. You fill in a project once, and it creates the contract, welcome page, project tracker, approvals, milestone invoices and a thank-you page. Sector packs set the right milestones, approvals and contract clauses for web, branding, marketing and video work.
+
+> Portfolio project, in progress.
+
+## Features
+
+- **Two sides of one project:** an agency dashboard and the client portal it creates
+- **Sector packs:** web and app development, branding and design, digital marketing, video and content, or custom
+- **Online contract signing** generated from the project details
+- **Approvals with a waiting timer**, so delays on the client side are visible
+- **Milestone invoices** paid from the portal
+- **AI weekly update** written from the tracker and approvals
+- **Automatic thank-you page** with deliverables, support period, review and referral asks
+
+## Tech
+
+Next.js (App Router) · TypeScript · Tailwind CSS · Supabase (planned) · Claude API (planned) · Vercel
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Then open http://localhost:3000. The demo runs on sample data stored in your browser.

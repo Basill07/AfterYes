@@ -1,26 +1,58 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0d0d0f);
+  --panel: light-dark(#f6f6f7, #151518);
+  --card: light-dark(#ffffff, #1a1a1e);
+  --line: light-dark(#e6e6e9, #26262b);
+  --ink: light-dark(#111114, #f2f2f4);
+  --mute: light-dark(#6b6b74, #9a9aa3);
+  --acc: light-dark(#2342ff, #6f82ff);
+  --accs: light-dark(#eef0ff, #1b2045);
+  --ok: light-dark(#0f7a4a, #4cc98a);
+  --oks: light-dark(#e7f6ee, #14271d);
+  --warn: light-dark(#b35c00, #f0a24a);
+  --warns: light-dark(#fff3e4, #2a1f12);
+  --bad: light-dark(#c42b2b, #ff7a7a);
+  --bads: light-dark(#fdecec, #2c1515);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-acc: var(--acc);
+  --color-accs: var(--accs);
+  --color-ok: var(--ok);
+  --color-oks: var(--oks);
+  --color-warn: var(--warn);
+  --color-warns: var(--warns);
+  --color-bad: var(--bad);
+  --color-bads: var(--bads);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
 }
