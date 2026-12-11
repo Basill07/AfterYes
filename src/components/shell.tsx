@@ -3,15 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Logo, cx } from "./ui";
+import { Label, Logo, cx } from "./ui";
 
 export type NavItem = { href: string; label: string; badge?: number };
 
 function ModeSwitch({ mode, clientHref }: { mode: "agency" | "client"; clientHref: string }) {
-  const item = (on: boolean) =>
-    cx("grid min-h-[34px] place-items-center rounded-lg text-[13px]", on ? "bg-ink font-semibold text-bg" : "text-mute hover:text-ink");
+  const item = (on: boolean) => cx("grid min-h-8 place-items-center rounded-full text-[12px]", on ? "bg-ink font-semibold text-bg" : "text-mute hover:text-ink");
   return (
-    <div className="grid grid-cols-2 rounded-xl border border-line bg-card p-[3px]" role="tablist" aria-label="View as">
+    <div className="grid grid-cols-2 rounded-full border border-line p-[3px]" role="tablist" aria-label="View as">
       <Link href="/studio" className={item(mode === "agency")} role="tab" aria-selected={mode === "agency"}>Agency</Link>
       <Link href={clientHref} className={item(mode === "client")} role="tab" aria-selected={mode === "client"}>Client</Link>
     </div>
@@ -41,39 +40,45 @@ export function Shell({
         href={n.href}
         aria-current={n.href === active ? "page" : undefined}
         className={cx(
-          "flex flex-none items-center justify-between gap-2 rounded-lg font-medium",
-          small ? "px-2.5 py-1.5 text-[13px]" : "px-2.5 py-2",
-          n.href === active ? "bg-card text-ink ring-1 ring-line" : "text-mute hover:bg-card hover:text-ink",
+          "flex flex-none items-center justify-between gap-2 rounded-md text-[13px]",
+          small ? "px-2.5 py-1.5" : "px-2.5 py-[7px]",
+          n.href === active ? "bg-raise text-ink" : "text-mute hover:text-ink",
         )}
       >
         {n.label}
-        {!!n.badge && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-acc px-1.5 text-[11px] text-white">{n.badge}</span>}
+        {!!n.badge && <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-ink px-1.5 text-[10px] font-semibold text-bg">{n.badge}</span>}
       </Link>
     ));
+  const title = mode === "agency" ? "Studio" : "Client portal";
 
   return (
-    <div className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[232px_minmax(0,1fr)] md:grid-rows-1">
-      <aside className="hidden flex-col gap-5 border-r border-line bg-panel px-3.5 py-5 md:flex">
-        <Link href="/" className="px-1.5"><Logo /></Link>
-        <ModeSwitch mode={mode} clientHref={clientHref} />
-        <nav className="flex flex-col gap-0.5">{links()}</nav>
-        <div className="mt-auto flex items-center gap-2.5 p-2 text-[13px]">
-          <span className="grid size-8 flex-none place-items-center rounded-full bg-accs text-[13px] font-semibold text-acc">{who.initial}</span>
-          <div>
-            <b>{who.name}</b>
-            <div className="text-mute">{who.sub}</div>
+    <div className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[220px_minmax(0,1fr)] md:grid-rows-1">
+      <aside className="hidden flex-col gap-6 border-r border-line bg-bg px-3 py-5 md:flex">
+        <Link href="/" className="px-2.5"><Logo small /></Link>
+        <div className="flex flex-col gap-2">
+          <Label as="p" className="px-2.5 font-semibold text-ink">{title}</Label>
+          <nav className="flex flex-col gap-0.5">{links()}</nav>
+        </div>
+        <div className="mt-auto flex flex-col gap-4">
+          <div className="flex items-center gap-2.5 px-2.5 text-[12px]">
+            <span className="grid size-7 flex-none place-items-center rounded-full border border-line2 text-[11px] font-semibold">{who.initial}</span>
+            <div className="leading-tight">
+              <div className="font-medium">{who.name}</div>
+              <div className="text-mute">{who.sub}</div>
+            </div>
           </div>
+          <ModeSwitch mode={mode} clientHref={clientHref} />
         </div>
       </aside>
-      <div className="flex flex-col gap-2.5 border-b border-line bg-panel px-4 py-3 md:hidden">
+      <div className="flex flex-col gap-2.5 border-b border-line bg-bg px-4 py-3 md:hidden">
         <div className="flex items-center justify-between gap-3">
-          <Link href="/"><Logo /></Link>
-          <div className="w-44"><ModeSwitch mode={mode} clientHref={clientHref} /></div>
+          <Link href="/"><Logo small /></Link>
+          <div className="w-40"><ModeSwitch mode={mode} clientHref={clientHref} /></div>
         </div>
         <nav className="flex gap-1 overflow-x-auto [scrollbar-width:none]">{links(true)}</nav>
       </div>
-      <main className="overflow-auto px-4 pt-5 pb-10 sm:px-8 sm:py-9">
-        <div className="mx-auto flex max-w-[1100px] flex-col gap-6">{children}</div>
+      <main className="overflow-auto bg-panel px-4 pt-6 pb-12 sm:px-10 sm:py-10">
+        <div className="mx-auto flex max-w-[1080px] flex-col gap-9">{children}</div>
       </main>
     </div>
   );

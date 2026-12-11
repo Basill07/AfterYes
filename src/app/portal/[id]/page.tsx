@@ -1,75 +1,78 @@
 "use client";
 
+import Link from "next/link";
 import { Journey } from "@/components/journey";
-import { Bar, ButtonLink, Card, PageHead } from "@/components/ui";
-import { formatDate, pendingApprovals, progress, stageIndex } from "@/lib/logic";
+import { useToast } from "@/components/toast";
+import { Button, ButtonLink, PageHead, Pill, Section, Stat } from "@/components/ui";
+import { addDays, formatDate, isoDate, parseDate, pendingApprovals, progress, stageIndex, stageName } from "@/lib/logic";
 import { STUDIO } from "@/lib/seed";
 import { useProject } from "./portal-shell";
 
+/** Weekly review calls happen on Fridays at 4 PM. */
+function nextFriday(today: string) {
+  const d = parseDate(today).getDay();
+  return addDays(today, (5 - d + 7) % 7 || 7);
+}
+
 export default function PortalHome() {
   const p = useProject();
+  const toast = useToast();
   const waiting = pendingApprovals(p);
   const base = `/portal/${p.id}`;
-  const first = p.client.contact.split(" ")[0];
+  const next = p.tasks.find((t) => t.status !== "done");
+  const deposit = p.invoices[0];
+  const steps = [
+    { title: "Sign the contract", done: !!p.signedAt, href: `${base}/contract` },
+    { title: "Read the welcome document", done: !!p.signedAt, href: `${base}/welcome` },
+    { title: "Pay the deposit", done: !!deposit?.paidAt, href: `${base}/invoices` },
+    { title: "Approve the first item", done: p.approvals.some((a) => a.state !== "pending"), href: `${base}/approvals` },
+  ];
+
   return (
     <>
-      <PageHead title={`Hi ${first}, welcome to your project`} sub={`${p.client.company} ${p.title.toLowerCase()}, with ${STUDIO.name}`} />
-      <Card><Journey current={stageIndex(p)} /></Card>
+      <PageHead
+        title="Client Portal"
+        sub={`Everything for ${p.client.company}'s ${p.title.toLowerCase()} in one place: status, files, approvals and direct access to ${STUDIO.name}. Bookmark this page and come back any time.`}
+      />
 
-      {!p.signedAt && (
-        <Card className="flex flex-wrap items-center gap-4 border-acc">
-          <div className="flex-1">
-            <h2 className="text-lg font-semibold">First, sign the agreement</h2>
-            <p className="text-mute">It takes a minute. The project starts once it is signed.</p>
-          </div>
-          <ButtonLink href={`${base}/contract`} variant="accent">Read and sign</ButtonLink>
-        </Card>
-      )}
+      <Section label="Project at a glance">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Stat label="Status" value={p.completedAt ? "Complete" : waiting.length ? "Waiting on you" : "On track"} sub={`${stageName(p)} · ${progress(p)}% done`} />
+          <Stat label="Next milestone" value={next ? `${next.title}, ${formatDate(next.due)}` : `Launch, ${formatDate(p.launchDate)}`} />
+          <Stat label="Next review call" value={`${formatDate(nextFriday(isoDate()))}, 4:00 PM`} sub={`With ${p.lead}`} />
+        </div>
+        <div className="pt-2"><Journey current={stageIndex(p)} /></div>
+      </Section>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <h2 className="text-lg font-semibold">What we need from you</h2>
-          {waiting.length ? (
-            <>
-              <p className="mt-1 text-mute">{waiting.length} item{waiting.length === 1 ? " is" : "s are"} waiting for your approval.</p>
-              <ButtonLink href={`${base}/approvals`} variant="accent" className="mt-4">Review now</ButtonLink>
-            </>
-          ) : (
-            <p className="mt-1 text-mute">Nothing right now. We will let you know.</p>
-          )}
-        </Card>
-        <Card>
-          <h2 className="text-lg font-semibold">{p.completedAt ? "Project complete" : "Next milestone"}</h2>
-          <p className="mt-1 text-mute">{p.completedAt ? `Finished on ${formatDate(p.completedAt)}` : `Launch on ${formatDate(p.launchDate)}`}</p>
-          <Bar value={progress(p)} className="mt-4" />
-          <p className="mt-2 text-[13px] text-mute">{progress(p)}% of tasks done</p>
-        </Card>
-      </div>
+      <Section label="Quick actions">
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href={`${base}/approvals`} variant={waiting.length ? "primary" : "default"}>Approve items{waiting.length ? ` (${waiting.length})` : ""}</ButtonLink>
+          <ButtonLink href={`${base}/files`}>View deliverables</ButtonLink>
+          <ButtonLink href={`${base}/tracker`}>Project tracker</ButtonLink>
+          <ButtonLink href={`${base}/invoices`}>Invoices</ButtonLink>
+          <Button onClick={() => toast(`Message sent to ${p.lead}. (Demo)`)}>Message the team</Button>
+        </div>
+      </Section>
+
+      <Section label="Getting started">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {steps.map((s) => (
+            <Link key={s.title} href={s.href} className="flex min-h-24 flex-col justify-between gap-3 rounded-xl border border-line bg-card p-4 transition hover:border-line2">
+              <span className="text-[14px] font-semibold leading-snug">{s.title}</span>
+              <span>{s.done ? <Pill tone="solid">Done</Pill> : <Pill>To do</Pill>}</span>
+            </Link>
+          ))}
+        </div>
+      </Section>
 
       {p.updates[0] && (
-        <Card>
-          <h2 className="text-lg font-semibold">Latest update</h2>
-          <p className="mt-2">{p.updates[0].text}</p>
-          <p className="mt-2 text-[13px] text-mute">{p.lead}, {formatDate(p.updates[0].date)}</p>
-        </Card>
+        <Section label="Latest update">
+          <div className="rounded-xl border border-line bg-card p-5">
+            <p className="text-[15px] leading-relaxed">{p.updates[0].text}</p>
+            <p className="mt-3 text-[12px] text-mute">{p.lead}, {formatDate(p.updates[0].date)}</p>
+          </div>
+        </Section>
       )}
-
-      <Card>
-        <h2 className="text-lg font-semibold">How we will work together</h2>
-        <ol className="mt-2 divide-y divide-line">
-          {[
-            "Updates every Friday, here and by email",
-            `Questions go to ${p.lead}, your project lead. We reply within one working day`,
-            "Two rounds of changes are included for each design",
-            "Approvals here keep the timeline on track",
-          ].map((t, i) => (
-            <li key={t} className="flex items-center gap-3 py-2.5">
-              <span className="grid size-6 flex-none place-items-center rounded-full bg-accs text-xs font-semibold text-acc">{i + 1}</span>
-              {t}
-            </li>
-          ))}
-        </ol>
-      </Card>
     </>
   );
 }

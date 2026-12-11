@@ -2,15 +2,17 @@
 
 **Everything your client needs after they say yes.**
 
-AfterYes is a client portal for studios and freelancers. You fill in a project once, and it creates the contract, welcome page, project tracker, approvals, milestone invoices and a thank-you page. Sector packs set the right milestones, approvals and contract clauses for web, branding, marketing and video work.
+AfterYes is a client portal for studios and freelancers. You fill in a project once, and it creates the contract, welcome document, project tracker, approvals, milestone invoices and a thank-you page. Sector packs set the right milestones, approvals and contract clauses for web, branding, marketing and video work.
 
 > Portfolio project, in progress.
 
 ## Screenshots
 
-| Agency dashboard | Client portal |
+| Studio dashboard | Client portal |
 | --- | --- |
-| ![Agency dashboard](docs/screenshots/01-agency-dashboard.png) | ![Client portal](docs/screenshots/04-client-home.png) |
+| ![Studio dashboard](docs/screenshots/01-agency-dashboard.png) | ![Client portal](docs/screenshots/02-client-portal-home.png) |
+| **Welcome document** | **Contract** |
+| ![Welcome document](docs/screenshots/05-welcome-document.png) | ![Contract](docs/screenshots/06-contract.png) |
 
 ## Features
 
@@ -20,7 +22,8 @@ AfterYes is a client portal for studios and freelancers. You fill in a project o
 - **Approvals with a waiting timer**, so delays on the client side are visible
 - **Milestone invoices** paid from the portal
 - **AI weekly update** written from the tracker and approvals
-- **Automatic thank-you page** with deliverables, support period, review and referral asks
+- **Welcome, invoice and thank-you documents** in a clean editorial style
+- **Automatic thank-you document** with deliverables, support period, review and referral asks
 
 ## Tech
 

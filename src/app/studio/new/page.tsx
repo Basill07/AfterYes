@@ -3,19 +3,19 @@
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useToast } from "@/components/toast";
-import { Button, Card, PageHead, Skeleton, cx } from "@/components/ui";
+import { Button, Label, PageHead, Section, Skeleton, cx } from "@/components/ui";
 import { addDays, createProject, formatDate, isoDate, money } from "@/lib/logic";
 import { STUDIO } from "@/lib/seed";
 import { SECTOR_LIST, SECTORS } from "@/lib/sectors";
 import { useStore } from "@/lib/store";
 import type { SectorId } from "@/lib/types";
 
-const input = "min-h-11 w-full rounded-xl border border-line bg-card px-3 text-base";
+const input = "min-h-10 w-full rounded-lg border border-line bg-panel px-3 text-base text-ink sm:text-[14px]";
 
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium text-mute">{label}</label>
+      <label htmlFor={id}><Label as="span">{label}</Label></label>
       {children}
     </div>
   );
@@ -59,9 +59,8 @@ function NewProjectForm() {
     <form onSubmit={submit} className="flex flex-col gap-6">
       <PageHead title="New project" sub="Fill this in once. AfterYes builds the contract, welcome page, invoices and client portal from it." />
 
-      <Card>
-        <h2 className="text-lg font-semibold">1. Pick a sector</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="radiogroup" aria-label="Sector">
+      <Section label="01 · Sector">
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5" role="radiogroup" aria-label="Sector">
           {SECTOR_LIST.map((s) => (
             <button
               type="button"
@@ -70,20 +69,19 @@ function NewProjectForm() {
               key={s.id}
               onClick={() => set("sector", s.id)}
               className={cx(
-                "flex flex-col gap-1 rounded-2xl border p-4 text-left transition",
-                f.sector === s.id ? "border-acc ring-1 ring-acc" : "border-line hover:bg-panel",
+                "flex flex-col gap-1 rounded-xl border p-4 text-left transition",
+                f.sector === s.id ? "border-ink bg-raise" : "border-line bg-card hover:border-line2",
               )}
             >
-              <b className="text-[15px]">{s.name}</b>
-              <span className="text-[13px] text-mute">{s.blurb}</span>
+              <b className="text-[13px]">{s.name}</b>
+              <span className="text-[12px] text-mute">{s.blurb}</span>
             </button>
           ))}
         </div>
-      </Card>
+      </Section>
 
-      <Card>
-        <h2 className="text-lg font-semibold">2. Client and project</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Section label="02 · Client and project">
+        <div className="grid gap-4 rounded-xl border border-line bg-card p-5 sm:grid-cols-2 lg:grid-cols-4">
           <Field id="company" label="Client company"><input id="company" className={input} value={f.company} onChange={(e) => set("company", e.target.value)} required /></Field>
           <Field id="contact" label="Contact person"><input id="contact" className={input} value={f.contact} onChange={(e) => set("contact", e.target.value)} required /></Field>
           <Field id="email" label="Contact email"><input id="email" type="email" className={input} value={f.email} onChange={(e) => set("email", e.target.value)} /></Field>
@@ -93,12 +91,13 @@ function NewProjectForm() {
           <Field id="start" label="Start date"><input id="start" type="date" className={input} value={f.startDate} onChange={(e) => set("startDate", e.target.value)} required /></Field>
           <Field id="weeks" label="Length in weeks"><input id="weeks" type="number" min={1} max={52} className={input} value={f.weeks} onChange={(e) => set("weeks", Number(e.target.value))} required /></Field>
         </div>
-      </Card>
+      </Section>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <h2 className="text-[15px] font-semibold">Milestones</h2>
-          <ol className="mt-3 flex flex-col gap-2 text-sm">
+      <Section label="03 · What AfterYes will create">
+      <div className="grid gap-3 md:grid-cols-3">
+        <div className="rounded-xl border border-line bg-card p-5">
+          <h2 className="text-[13px] font-semibold">Milestones</h2>
+          <ol className="mt-3 flex flex-col gap-2 text-[13px] text-mute">
             {pack.milestones.map((m, i) => (
               <li key={m} className="flex justify-between gap-3">
                 <span>{i + 1}. {m}</span>
@@ -106,28 +105,29 @@ function NewProjectForm() {
               </li>
             ))}
           </ol>
-        </Card>
-        <Card>
-          <h2 className="text-[15px] font-semibold">Client approvals</h2>
-          <ul className="mt-3 flex flex-col gap-2 text-sm">{pack.approvals.map((a) => <li key={a}>{a}</li>)}</ul>
-        </Card>
-        <Card>
-          <h2 className="text-[15px] font-semibold">Invoices</h2>
-          <ul className="mt-3 flex flex-col gap-2 text-sm">
+        </div>
+        <div className="rounded-xl border border-line bg-card p-5">
+          <h2 className="text-[13px] font-semibold">Client approvals</h2>
+          <ul className="mt-3 flex flex-col gap-2 text-[13px] text-mute">{pack.approvals.map((a) => <li key={a}>{a}</li>)}</ul>
+        </div>
+        <div className="rounded-xl border border-line bg-card p-5">
+          <h2 className="text-[13px] font-semibold">Invoices</h2>
+          <ul className="mt-3 flex flex-col gap-2 text-[13px] text-mute">
             {[["Deposit", 40], ["Midway", 30], ["On launch", 30]].map(([l, pc]) => (
               <li key={l} className="flex justify-between gap-3"><span>{l}, {pc}%</span><span className="whitespace-nowrap tabular-nums">{money((f.total * Number(pc)) / 100)}</span></li>
             ))}
           </ul>
-        </Card>
+        </div>
       </div>
+      </Section>
 
-      <Card className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-card p-5">
         <div className="flex-1">
-          <h2 className="text-[15px] font-semibold">Ready to send</h2>
+          <h2 className="text-[14px] font-semibold">Ready to send</h2>
           <p className="text-[13px] text-mute">A contract with {pack.clauses.length} clauses, a welcome page, 3 invoices and a portal link for {f.contact || "the client"}.</p>
         </div>
-        <Button type="submit" variant="accent" disabled={!valid}>Create project</Button>
-      </Card>
+        <Button type="submit" variant="primary" disabled={!valid}>Create project</Button>
+      </div>
     </form>
   );
 }

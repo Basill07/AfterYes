@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { Shell } from "@/components/shell";
-import { Card, Skeleton } from "@/components/ui";
+import { PageHead, Skeleton } from "@/components/ui";
 import { pendingApprovals } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 import type { Project } from "@/lib/types";
@@ -17,6 +17,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
   const base = `/portal/${id}`;
   const nav = [
     { href: base, label: "Home" },
+    { href: `${base}/welcome`, label: "Welcome" },
     { href: `${base}/contract`, label: "Contract" },
     { href: `${base}/tracker`, label: "Project tracker" },
     { href: `${base}/approvals`, label: "Approvals", badge: p ? pendingApprovals(p).length : 0 },
@@ -30,10 +31,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
       {!ready ? (
         <Skeleton />
       ) : !p ? (
-        <Card>
-          <h1 className="text-2xl font-bold">This portal link is not valid</h1>
-          <p className="mt-2 text-mute">Ask your studio for a new link, or <Link href="/portal/lumen" className="text-acc underline">open the sample portal</Link>.</p>
-        </Card>
+        <PageHead title="This portal link is not valid" sub={<>Ask your studio for a new link, or <Link href="/portal/lumen" className="text-ink underline">open the sample portal</Link>.</>} />
       ) : (
         children
       )}

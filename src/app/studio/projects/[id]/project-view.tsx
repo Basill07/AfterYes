@@ -5,10 +5,11 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { Journey } from "@/components/journey";
 import { Kanban } from "@/components/project/kanban";
+import { Table } from "@/components/table";
 import { useToast } from "@/components/toast";
-import { Button, ButtonLink, Card, PageHead, Skeleton, Tag } from "@/components/ui";
+import { Button, ButtonLink, PageHead, Pill, Section, Skeleton, Stat } from "@/components/ui";
 import { WeeklyUpdate } from "@/components/weekly-update";
-import { daysBetween, formatDate, invoiceAmount, isoDate, money, stageIndex } from "@/lib/logic";
+import { daysBetween, formatDate, invoiceAmount, isoDate, longestWait, money, progress, stageIndex, stageName, unpaid } from "@/lib/logic";
 import { SECTORS } from "@/lib/sectors";
 import { useStore } from "@/lib/store";
 
@@ -20,20 +21,16 @@ export function ProjectView() {
   if (!ready) return <Skeleton />;
   const p = get(id);
   if (!p)
-    return (
-      <Card>
-        <h1 className="text-2xl font-bold">Project not found</h1>
-        <p className="mt-2 text-mute">It may have been removed. <Link href="/studio" className="text-acc underline">Back to the dashboard</Link></p>
-      </Card>
-    );
+    return <PageHead title="Project not found" sub={<>It may have been removed. <Link href="/studio" className="text-ink underline">Back to the studio</Link></>} />;
   const today = isoDate();
   const portal = `/portal/${p.id}`;
+  const wait = longestWait(p);
 
   return (
     <>
       <PageHead
         title={p.client.company}
-        sub={<>{p.title} · <Tag>{SECTORS[p.sector].name}</Tag> · Launch {formatDate(p.launchDate)}</>}
+        sub={`${p.title} · ${SECTORS[p.sector].name} · ${p.client.contact}`}
         action={
           <div className="flex flex-wrap gap-2">
             <Button
@@ -52,18 +49,26 @@ export function ProjectView() {
           </div>
         }
       />
-      <Card><Journey current={stageIndex(p)} /></Card>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Tracker</h2>
+      <Section label="Project at a glance">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat label="Stage" value={stageName(p)} sub={`${progress(p)}% of tasks done`} />
+          <Stat label="Waiting on client" value={wait ? `${wait} day${wait === 1 ? "" : "s"}` : "Nothing"} />
+          <Stat label="Launch" value={formatDate(p.launchDate)} sub={`${Math.max(daysBetween(today, p.launchDate), 0)} days left`} />
+          <Stat label="Unpaid" value={money(unpaid(p))} sub={`of ${money(p.total)}`} />
+        </div>
+        <div className="pt-2"><Journey current={stageIndex(p)} /></div>
+      </Section>
+
+      <Section label="Project tracker">
         <Kanban tasks={p.tasks} onMove={(tid, s) => moveTask(p.id, tid, s)} />
-      </section>
+      </Section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <h2 className="text-lg font-semibold">Approvals</h2>
+      <Section
+        label="Approvals"
+        action={
           <form
-            className="mt-3 flex gap-2"
+            className="flex gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               if (!title.trim()) return;
@@ -73,58 +78,70 @@ export function ProjectView() {
             }}
           >
             <label htmlFor="appr" className="sr-only">Item to approve</label>
-            <input id="appr" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={`For example, ${SECTORS[p.sector].approvals[1]}`} className="min-h-10 flex-1 rounded-xl border border-line bg-card px-3 text-base sm:text-sm" />
-            <Button type="submit">Send</Button>
+            <input id="appr" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={`e.g. ${SECTORS[p.sector].approvals[1]}`} className="min-h-9 w-44 rounded-full border border-line bg-card px-3.5 text-base sm:w-56 sm:text-[13px]" />
+            <Button type="submit">Send for approval</Button>
           </form>
-          <ul className="mt-3 divide-y divide-line">
-            {p.approvals.map((a) => {
-              const wait = daysBetween(a.sentAt, today);
-              return (
-                <li key={a.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <span><b>{a.title}</b>{a.note && <span className="block text-[13px] text-mute">“{a.note}”</span>}</span>
-                  {a.state === "approved" ? <Tag tone="ok">Approved</Tag> : a.state === "changes" ? <Tag tone="accent">Changes asked</Tag> : <Tag tone={wait >= 4 ? "bad" : "warn"}>Waiting {wait === 0 ? "since today" : `${wait} day${wait === 1 ? "" : "s"}`}</Tag>}
-                </li>
-              );
-            })}
-            {!p.approvals.length && <li className="py-3 text-sm text-mute">Nothing sent yet.</li>}
-          </ul>
-        </Card>
-        <Card>
-          <h2 className="text-lg font-semibold">Invoices</h2>
-          <ul className="mt-3 divide-y divide-line">
-            {p.invoices.map((i) => (
-              <li key={i.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                <span><b>{i.number}</b> <span className="text-mute">{i.label}</span></span>
-                <span className="flex items-center gap-3 whitespace-nowrap">
-                  <span className="tabular-nums">{money(invoiceAmount(p, i))}</span>
-                  {i.paidAt ? <Tag tone="ok">Paid</Tag> : <Tag>{i.dueLabel ?? `Due ${formatDate(i.due)}`}</Tag>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
+        }
+      >
+        <Table
+          cols="minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.6fr) 150px"
+          head={["Item", "Sent on", "Client comment", "Status"]}
+          empty="Nothing sent yet."
+          rows={p.approvals.map((a) => {
+            const w = daysBetween(a.sentAt, today);
+            return {
+              key: a.id,
+              cells: [
+                <b key="t" className="font-semibold">{a.title}</b>,
+                <span key="d" className="text-mute">{formatDate(a.sentAt)}</span>,
+                <span key="n" className="text-mute">{a.note ?? "—"}</span>,
+                a.state === "approved" ? <Pill key="s" tone="solid">Approved</Pill> : a.state === "changes" ? <Pill key="s">Changes requested</Pill> : <Pill key="s" tone={w >= 4 ? "bad" : "warn"}>Waiting {w === 0 ? "· today" : `· ${w}d`}</Pill>,
+              ],
+            };
+          })}
+        />
+      </Section>
 
-      {!p.completedAt && <WeeklyUpdate project={p} />}
+      <Section label="Invoices">
+        <Table
+          cols="minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 110px"
+          head={["Invoice", "For", "Due", "Amount", "Status"]}
+          rows={p.invoices.map((i) => ({
+            key: i.id,
+            cells: [
+              <b key="n" className="font-semibold">{i.number}</b>,
+              <span key="l" className="text-mute">{i.label}, {i.percent}%</span>,
+              <span key="d" className="text-mute">{i.paidAt ? `Paid ${formatDate(i.paidAt)}` : i.dueLabel ?? formatDate(i.due)}</span>,
+              <span key="a" className="tabular-nums">{money(invoiceAmount(p, i))}</span>,
+              i.paidAt ? <Pill key="s" tone="solid">Paid</Pill> : <Pill key="s">Open</Pill>,
+            ],
+          }))}
+        />
+      </Section>
 
-      {p.updates.length > 0 && (
-        <Card>
-          <h2 className="text-lg font-semibold">Updates sent</h2>
-          <ul className="mt-2 divide-y divide-line">{p.updates.map((u) => <li key={u.id} className="py-3 text-sm"><span className="text-mute">{formatDate(u.date)}</span> · {u.text}</li>)}</ul>
-        </Card>
+      {!p.completedAt && (
+        <Section label="Weekly update">
+          <WeeklyUpdate project={p} />
+        </Section>
       )}
 
-      <Card className="flex flex-wrap items-center gap-4">
+      {p.updates.length > 0 && (
+        <Section label="Updates sent">
+          <ul className="flex flex-col">{p.updates.map((u) => <li key={u.id} className="border-b border-line py-3 text-[13px]"><span className="mr-3 text-faint">{formatDate(u.date)}</span>{u.text}</li>)}</ul>
+        </Section>
+      )}
+
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-card p-5">
         <div className="flex-1">
-          <h2 className="text-[15px] font-semibold">{p.completedAt ? `Completed on ${formatDate(p.completedAt)}` : "Finish the project"}</h2>
-          <p className="text-[13px] text-mute">{p.completedAt ? "The thank-you page is live in the client portal." : "Marks every task done and sends the thank-you page with review and referral asks."}</p>
+          <h2 className="font-sans text-[14px] font-semibold tracking-normal">{p.completedAt ? `Completed on ${formatDate(p.completedAt)}` : "Finish the project"}</h2>
+          <p className="text-[13px] text-mute">{p.completedAt ? "The thank-you document is live in the client portal." : "Marks every task done and sends the thank-you document with review and referral asks."}</p>
         </div>
         {p.completedAt ? (
-          <ButtonLink href={`${portal}/thanks`}>View thank-you page</ButtonLink>
+          <ButtonLink href={`${portal}/thanks`}>View thank-you</ButtonLink>
         ) : (
-          <Button variant="primary" onClick={() => { complete(p.id); toast("Project complete. Thank-you page sent."); }}>Mark complete</Button>
+          <Button variant="primary" onClick={() => { complete(p.id); toast("Project complete. Thank-you sent."); }}>Mark complete</Button>
         )}
-      </Card>
+      </div>
     </>
   );
 }

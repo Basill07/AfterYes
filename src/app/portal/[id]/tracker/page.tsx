@@ -8,7 +8,7 @@ export default function Tracker() {
   const p = useProject();
   return (
     <>
-      <PageHead title="Project tracker" sub="Where every task stands. Updated by the team." />
+      <PageHead title="Project tracker" sub={`Where every task stands. Updated by ${p.lead} and the team.`} />
       <Kanban tasks={p.tasks} />
     </>
   );
