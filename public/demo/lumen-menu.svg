@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Georgia, serif">
+<rect width="1600" height="1000" fill="#f4ede2"/>
+<text x="120" y="170" font-size="84" fill="#2a1d14">Menu</text>
+<text x="124" y="220" font-family="Helvetica, Arial" font-size="20" fill="#8a7462" letter-spacing="3">BREWED · SEASONAL · BAKED</text>
+<g font-family="Helvetica, Arial">
+<g transform="translate(120 300)">
+<text font-size="16" fill="#c46a3c" letter-spacing="3">BREWED</text>
+<g font-size="26" fill="#2a1d14"><text y="60">Pour over, single origin</text><text y="130">Flat white</text><text y="200">Cold brew tonic</text><text y="270">Filter of the week</text></g>
+<g font-size="26" fill="#2a1d14" text-anchor="end"><text x="560" y="60">₹220</text><text x="560" y="130">₹190</text><text x="560" y="200">₹240</text><text x="560" y="270">₹160</text></g>
+<g font-size="17" fill="#8a7462"><text y="88">Rotating estates from Chikmagalur and Coorg</text><text y="158">Double ristretto, steamed whole milk</text><text y="228">Twelve hour brew, house tonic, orange peel</text></g>
+</g>
+<g transform="translate(860 300)">
+<rect x="-40" y="-50" width="660" height="420" rx="16" fill="#c46a3c"/>
+<text font-size="16" fill="#fbe3cf" letter-spacing="3">NEW · SEASONAL DRINKS</text>
+<g font-size="26" fill="#fff8f0"><text y="60">Jaggery cortado</text><text y="130">Cardamom cold foam</text><text y="200">Kokum spritz</text></g>
+<g font-size="26" fill="#fff8f0" text-anchor="end"><text x="580" y="60">₹210</text><text x="580" y="130">₹230</text><text x="580" y="200">₹180</text></g>
+<g font-size="17" fill="#fbe3cf"><text y="88">Palm jaggery, two shots, oat milk</text><text y="158">Cold brew, cardamom cream, sea salt</text><text y="228">Kokum, soda, mint, no coffee at all</text></g>
+<rect y="280" width="220" height="52" rx="26" fill="#fff8f0"/><text x="52" y="313" font-size="18" fill="#2a1d14">Order ahead</text>
+</g>
+</g>
+</svg>

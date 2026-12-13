@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Helvetica, Arial">
+<rect width="1600" height="1000" fill="#0c0d12"/>
+<text x="80" y="100" font-size="22" fill="#8b8b93" letter-spacing="4">ORBIT LABS · LAUNCH FILM · STORYBOARD</text>
+<g fill="none" stroke="#3a3d4a" stroke-width="2">
+<rect x="80" y="150" width="440" height="250" rx="8"/><rect x="580" y="150" width="440" height="250" rx="8"/><rect x="1080" y="150" width="440" height="250" rx="8"/>
+<rect x="80" y="560" width="440" height="250" rx="8"/><rect x="580" y="560" width="440" height="250" rx="8"/><rect x="1080" y="560" width="440" height="250" rx="8"/>
+</g>
+<circle cx="300" cy="275" r="80" fill="#1e2233"/><circle cx="300" cy="275" r="30" fill="#6f82ff"/><ellipse cx="300" cy="275" rx="120" ry="30" fill="none" stroke="#6f82ff" stroke-width="3"/>
+<rect x="700" y="210" width="200" height="130" rx="10" fill="#1e2233"/><rect x="720" y="230" width="160" height="90" rx="4" fill="#2b3150"/><circle cx="800" cy="275" r="18" fill="#6f82ff"/>
+<path d="M1150 360 L1300 220 L1450 360Z" fill="#1e2233"/><circle cx="1300" cy="200" r="22" fill="#f0a24a"/>
+<path d="M140 760 q80 -120 160 0 t160 0" stroke="#6f82ff" stroke-width="4" fill="none"/>
+<g fill="#1e2233"><circle cx="720" cy="690" r="40"/><circle cx="880" cy="690" r="40"/></g><path d="M760 690 H840" stroke="#6f82ff" stroke-width="4"/>
+<text x="1300" y="700" text-anchor="middle" font-size="56" font-weight="bold" fill="#f4f4f5">ORBIT</text><text x="1300" y="745" text-anchor="middle" font-size="18" fill="#8b8b93" letter-spacing="6">LAUNCHING 14.02</text>
+<g font-size="17" fill="#8b8b93">
+<text x="80" y="440">01 · Cold open, the sensor in orbit</text><text x="580" y="440">02 · The device on a desk</text><text x="1080" y="440">03 · Field test at sunrise</text>
+<text x="80" y="850">04 · Data streams in</text><text x="580" y="850">05 · Two devices pair</text><text x="1080" y="850">06 · Title card</text>
+</g>
+</svg>

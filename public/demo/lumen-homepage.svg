@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Georgia, serif">
+<rect width="1600" height="1000" fill="#e9e2d6"/>
+<g transform="translate(90 80)">
+<rect width="1060" height="840" rx="18" fill="#fbf7f0"/>
+<rect width="1060" height="44" rx="18" fill="#efe7da"/><rect y="26" width="1060" height="18" fill="#efe7da"/>
+<circle cx="28" cy="22" r="6" fill="#d9a48f"/><circle cx="48" cy="22" r="6" fill="#e6c48a"/><circle cx="68" cy="22" r="6" fill="#a9c29a"/>
+<text x="60" y="110" font-size="26" fill="#3b2a1e" font-weight="bold" letter-spacing="4">LUMEN</text>
+<g font-family="Helvetica, Arial" font-size="15" fill="#6d5a4a"><text x="640" y="106">Menu</text><text x="720" y="106">Order</text><text x="800" y="106">Visit</text><text x="870" y="106">Gift cards</text></g>
+<rect x="60" y="160" width="470" height="520" rx="10" fill="#c46a3c"/>
+<circle cx="295" cy="400" r="150" fill="#e9b48a"/><circle cx="295" cy="400" r="112" fill="#6b3a22"/><path d="M240 380c30-30 80-30 110 0" stroke="#e9b48a" stroke-width="8" fill="none" stroke-linecap="round"/>
+<text x="580" y="250" font-size="64" fill="#2a1d14">Slow coffee,</text><text x="580" y="326" font-size="64" fill="#2a1d14">warm rooms.</text>
+<text x="582" y="390" font-family="Helvetica, Arial" font-size="19" fill="#6d5a4a">Single origin beans roasted in Kochi.</text>
+<text x="582" y="418" font-family="Helvetica, Arial" font-size="19" fill="#6d5a4a">Order ahead, skip the queue.</text>
+<rect x="580" y="460" width="200" height="56" rx="28" fill="#2a1d14"/><text x="626" y="495" font-family="Helvetica, Arial" font-size="18" fill="#fbf7f0">Order now</text>
+<rect x="796" y="460" width="170" height="56" rx="28" fill="none" stroke="#2a1d14" stroke-width="2"/><text x="840" y="495" font-family="Helvetica, Arial" font-size="18" fill="#2a1d14">See menu</text>
+<g fill="#efe3d0"><rect x="60" y="720" width="300" height="80" rx="10"/><rect x="380" y="720" width="300" height="80" rx="10"/><rect x="700" y="720" width="300" height="80" rx="10"/></g>
+</g>
+<g transform="translate(1220 140)">
+<rect width="300" height="720" rx="40" fill="#2a1d14"/><rect x="12" y="12" width="276" height="696" rx="30" fill="#fbf7f0"/>
+<text x="36" y="70" font-size="16" fill="#3b2a1e" font-weight="bold" letter-spacing="3">LUMEN</text>
+<rect x="36" y="100" width="228" height="240" rx="10" fill="#c46a3c"/><circle cx="150" cy="220" r="70" fill="#e9b48a"/><circle cx="150" cy="220" r="52" fill="#6b3a22"/>
+<text x="36" y="390" font-size="30" fill="#2a1d14">Slow coffee,</text><text x="36" y="426" font-size="30" fill="#2a1d14">warm rooms.</text>
+<rect x="36" y="460" width="228" height="48" rx="24" fill="#2a1d14"/><text x="104" y="490" font-family="Helvetica, Arial" font-size="15" fill="#fbf7f0">Order now</text>
+<g fill="#efe3d0"><rect x="36" y="530" width="228" height="60" rx="8"/><rect x="36" y="604" width="228" height="60" rx="8"/></g>
+</g>
+</svg>

@@ -1,33 +1,46 @@
 <p><img src="public/brand/logo-light.svg" alt="AfterYes" height="48"></p>
 
-**Everything your client needs after they say yes.**
+**The client account that starts after the yes.**
 
-AfterYes is a client portal for studios and freelancers. You fill in a project once, and it creates the contract, welcome document, project tracker, approvals, milestone invoices and a thank-you page. Sector packs set the right milestones, approvals and contract clauses for web, branding, marketing and video work.
+When a client says yes, a studio invites them to their own AfterYes account. One account holds every project the studio does for them: contracts they e-sign, invoices, progress reports with images, one chat for everything, and a way to ask for changes or new work and get a priced quote back.
 
-> Portfolio project, in progress.
+> Portfolio project. The demo runs on sample data in your browser.
 
 ## Screenshots
 
-| Studio dashboard | Client portal |
+| Studio dashboard | Client home |
 | --- | --- |
-| ![Studio dashboard](docs/screenshots/01-agency-dashboard.png) | ![Client portal](docs/screenshots/02-client-portal-home.png) |
-| **Welcome document** | **Contract** |
-| ![Welcome document](docs/screenshots/05-welcome-document.png) | ![Contract](docs/screenshots/06-contract.png) |
+| ![Studio dashboard](docs/screenshots/01-agency-dashboard.png) | ![Client home](docs/screenshots/02-client-home.png) |
+| **Chat with confirmation cards** | **Contract drafted with AI** |
+| ![Chat](docs/screenshots/03-client-chat-confirmations.png) | ![Contract builder](docs/screenshots/05-studio-contract-ai.png) |
+| **Signed contract** | **Quote scoped with AI** |
+| ![Signed contract](docs/screenshots/07-signed-contract.png) | ![Quote builder](docs/screenshots/08-studio-quote-builder.png) |
 
-## Features
+## The workflow
 
-- **Two sides of one project:** an agency dashboard and the client portal it creates
-- **Sector packs:** web and app development, branding and design, digital marketing, video and content, or custom
-- **Online contract signing** generated from the project details
-- **Approvals with a waiting timer**, so delays on the client side are visible
-- **Milestone invoices** paid from the portal
-- **AI weekly update** written from the tracker and approvals
-- **Welcome, invoice and thank-you documents** in a clean editorial style
-- **Automatic thank-you document** with deliverables, support period, review and referral asks
+**Studio side**
+
+1. **Invite the client.** They get a welcome page and set a password. One client account, many projects.
+2. **Prepare the contract.** Upload your own PDF, start from a sector template, or write a few lines and let Claude draft the clauses. Edit, then send.
+3. **Post progress reports** with images. Claude can draft the text from the tracker.
+4. **Chat with the client.** One chat per client; every message can be tagged with a project. Switch on *Ask for confirmation* to send a card the client approves or pushes back on, with a timestamp.
+5. **Quote requests.** Claude turns a vague client request into a scope, priced line items, tasks and a timeline. You adjust and send.
+
+**Client side**
+
+- **E-sign contracts** with a drawn or typed signature. The signed PDF ends with a signature certificate: signer, method, time and a SHA-256 fingerprint of the exact contract signed. Works for uploaded PDFs too.
+- **Pay invoices**, follow the tracker and the progress feed.
+- **Request a change** on a project or **a quote for new work**, then accept or decline the quote in one click.
+
+**Request → Quote → Accept → Tasks + invoice.** An accepted change adds its tasks to the tracker and one invoice to the project. An accepted new-project quote creates a new project with tasks, a 50/50 invoice plan and a draft contract.
 
 ## Tech
 
-Next.js (App Router) · TypeScript · Tailwind CSS · Supabase (planned) · Claude API (planned) · Vercel
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Claude API (structured outputs) · pdf-lib · Vercel
+
+- `src/lib/store.tsx`: the demo data store (browser storage) and every workflow action
+- `src/app/api/ai/*`: contract drafting and quote scoping with Claude, each with a template fallback
+- `src/lib/pdf.ts`: contract PDF and signature certificate
 
 ## Run locally
 
@@ -36,4 +49,4 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000. The demo runs on sample data stored in your browser.
+Open http://localhost:3000. To turn on the AI features, set `ANTHROPIC_API_KEY` in `.env.local`. Without it, every AI button falls back to a template so the demo always works.

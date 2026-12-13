@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Helvetica, Arial">
+<rect width="1600" height="1000" fill="#111113"/>
+<text x="100" y="120" font-size="22" fill="#8b8b93" letter-spacing="4">PALETTE A · WARM (RECOMMENDED)</text>
+<g transform="translate(100 160)">
+<rect width="270" height="300" rx="14" fill="#2a1d14"/><rect x="290" width="270" height="300" rx="14" fill="#c46a3c"/><rect x="580" width="270" height="300" rx="14" fill="#e9b48a"/><rect x="870" width="270" height="300" rx="14" fill="#f4ede2"/><rect x="1160" width="240" height="300" rx="14" fill="#7a8c5a"/>
+<g font-size="20" fill="#f4f4f5"><text x="20" y="270">Roast #2A1D14</text><text x="310" y="270">Clay #C46A3C</text><text x="600" y="270" fill="#2a1d14">Crema #E9B48A</text><text x="890" y="270" fill="#2a1d14">Milk #F4EDE2</text><text x="1180" y="270">Leaf #7A8C5A</text></g>
+</g>
+<text x="100" y="580" font-size="22" fill="#8b8b93" letter-spacing="4">PALETTE B · COOL</text>
+<g transform="translate(100 620)">
+<rect width="270" height="260" rx="14" fill="#1d2630"/><rect x="290" width="270" height="260" rx="14" fill="#4f6d7a"/><rect x="580" width="270" height="260" rx="14" fill="#c0d6df"/><rect x="870" width="270" height="260" rx="14" fill="#eaeaea"/><rect x="1160" width="240" height="260" rx="14" fill="#dd6e42"/>
+</g>
+</svg>
