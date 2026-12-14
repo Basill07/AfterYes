@@ -86,7 +86,7 @@ export const MenuIcon = () => (
   </svg>
 );
 
-export function PageHead({ title, sub, action, icon = true }: { title: ReactNode; sub?: ReactNode; action?: ReactNode; icon?: boolean }) {
+export function PageHead({ title, sub, action, icon = false }: { title: ReactNode; sub?: ReactNode; action?: ReactNode; icon?: boolean }) {
   return (
     <div className="flex flex-col gap-4">
       {icon && <IconBox><MenuIcon /></IconBox>}

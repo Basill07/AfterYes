@@ -40,10 +40,16 @@ function PortalHome() {
     <>
       <PageHead
         title={`Hello, ${firstName(c.contact)}`}
-        sub={`This is ${c.company}'s account with ${STUDIO.name}. Contracts, invoices, progress and every conversation, for all your projects, in one place.`}
+        sub={todos.length ? `${todos.length} thing${todos.length === 1 ? "" : "s"} need${todos.length === 1 ? "s" : ""} you. Everything else is on track.` : "You are all caught up."}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href={`${base}/requests`}>Ask for something</ButtonLink>
+            <ButtonLink href={`${base}/messages`} variant="primary">Message the studio</ButtonLink>
+          </div>
+        }
       />
 
-      <Section label={todos.length ? `Needs you · ${todos.length}` : "Needs you"}>
+      <Section label="Needs you">
         {todos.length ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{todos}</div>
         ) : (
@@ -69,15 +75,6 @@ function PortalHome() {
               </Link>
             );
           })}
-        </div>
-      </Section>
-
-      <Section label="Quick actions">
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink href={`${base}/messages`} variant="primary">Message the studio</ButtonLink>
-          <ButtonLink href={`${base}/requests?kind=change`}>Request a change</ButtonLink>
-          <ButtonLink href={`${base}/requests?kind=new`}>Get a quote for new work</ButtonLink>
-          <ButtonLink href={`${base}/invoices`}>Invoices</ButtonLink>
         </div>
       </Section>
 

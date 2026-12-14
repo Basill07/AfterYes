@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ContractStatus } from "@/components/contract-doc";
 import { Journey } from "@/components/journey";
-import { Kanban } from "@/components/project/kanban";
+import { Timeline } from "@/components/project/timeline";
 import { ProgressFeed } from "@/components/progress";
 import { Table } from "@/components/table";
 import { ButtonLink, PageHead, Pill, Section, Stat } from "@/components/ui";
@@ -50,7 +50,7 @@ function ClientProject() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat label="Status" value={p.completedAt ? "Complete" : waiting.length ? "Waiting on you" : stageName(data, p)} sub={`${progress(p)}% of tasks done`} />
           <Stat label="Due" value={formatDate(p.launchDate)} sub={p.completedAt ? "Delivered" : `${Math.max(daysBetween(isoDate(), p.launchDate), 0)} days left`} />
-          <Stat label="Contract" value={<ContractStatus p={p} />} sub={<Link href={`${base}/contracts/${p.id}`} className="underline underline-offset-4">View contract</Link>} />
+          <Stat label="Contract" value={p.contract.status === "draft" ? "Being prepared" : <ContractStatus p={p} />} sub={p.contract.status === "draft" ? "The studio will send it soon" : <Link href={`${base}/contracts/${p.id}`} className="underline underline-offset-4">View contract</Link>} />
           <Stat label="To pay" value={money(unpaidOf(p))} sub={`of ${money(p.total)}`} />
         </div>
         <div className="pt-2"><Journey current={stageIndex(data, p)} /></div>
@@ -66,13 +66,15 @@ function ClientProject() {
 
       {p.completedAt && <ThanksDoc p={p} c={c} />}
 
+      <Section label="Steps and dates">
+        <Timeline tasks={p.tasks} />
+      </Section>
+
       <Section label="Progress reports">
         <ProgressFeed p={p} empty="The first report arrives after kick-off." />
       </Section>
 
-      <Section label="Project tracker">
-        <Kanban tasks={p.tasks} />
-      </Section>
+
 
       <Section label="Invoices" action={<Link href={`${base}/invoices`} className="text-[12px] text-mute hover:text-ink">All invoices →</Link>}>
         <Table

@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useState } from "react";
+import { StepsEditor } from "@/components/steps-editor";
 import { ContractStatus, DownloadContract, contractSourceLabel } from "@/components/contract-doc";
 import { Journey } from "@/components/journey";
 import { Kanban } from "@/components/project/kanban";
@@ -9,14 +11,16 @@ import { ProgressFeed, UpdateComposer } from "@/components/progress";
 import { Table } from "@/components/table";
 import { useToast } from "@/components/toast";
 import { Button, ButtonLink, Label, PageHead, Pill, Section, Skeleton, Stat } from "@/components/ui";
-import { clientOf, daysBetween, formatDate, formatStamp, isoDate, longestWait, money, progress, stageIndex, stageName, unpaidOf } from "@/lib/logic";
+import { type Step, clientOf, daysBetween, formatDate, formatStamp, isoDate, longestWait, money, progress, stageIndex, stageName, unpaidOf } from "@/lib/logic";
 import { SECTORS } from "@/lib/sectors";
 import { useStore } from "@/lib/store";
 
 export function ProjectView() {
   const { id } = useParams<{ id: string }>();
-  const { ready, data, project, moveTask, complete } = useStore();
+  const { ready, data, project, moveTask, complete, setSteps } = useStore();
   const toast = useToast();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<Step[]>([]);
   if (!ready) return <Skeleton />;
   const p = project(id);
   if (!p) return <PageHead title="Project not found" sub={<>It may have been removed. <Link href="/studio" className="text-ink underline">Back to the studio</Link></>} />;
@@ -67,8 +71,21 @@ export function ProjectView() {
         <div className="pt-2"><Journey current={stageIndex(data, p)} /></div>
       </Section>
 
-      <Section label="Project tracker">
-        <Kanban tasks={p.tasks} onMove={(tid, s) => moveTask(p.id, tid, s)} />
+      <Section
+        label="Steps and dates"
+        action={!editing && <Button variant="ghost" onClick={() => { setDraft(p.tasks.map((t) => ({ id: t.id, title: t.title, owner: t.owner, due: t.due }))); setEditing(true); }}>Edit steps</Button>}
+      >
+        {editing ? (
+          <div className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">
+            <StepsEditor steps={draft} onChange={setDraft} start={p.startDate} lead={p.lead} />
+            <div className="flex gap-2 border-t border-line pt-4">
+              <Button variant="primary" onClick={() => { setSteps(p.id, draft); setEditing(false); toast(`Saved. ${c.contact.split(" ")[0]} sees the new dates.`); }}>Save steps</Button>
+              <Button variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+            </div>
+          </div>
+        ) : (
+          <Kanban tasks={p.tasks} onMove={(tid, s) => moveTask(p.id, tid, s)} />
+        )}
       </Section>
 
       <Section label="Progress reports">

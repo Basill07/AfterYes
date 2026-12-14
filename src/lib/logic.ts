@@ -133,22 +133,31 @@ export function progressFacts(d: Data, p: Project, today = isoDate()): string {
 
 /* ---------- Builders ---------- */
 
+export type Step = { id: string; title: string; owner: string; due: string };
+
 export type NewProjectInput = {
   clientId: string;
   title: string;
   sector: SectorId;
   total: number;
   startDate: string;
-  weeks: number;
   lead: string;
-  owner: string;
+  steps: Step[];
 };
+
+/** Default steps for a sector: one per milestone, a week or two apart. */
+export function defaultSteps(sector: SectorId, start: string, lead: string, owner: string): Step[] {
+  const ms = SECTORS[sector].milestones;
+  const gap = ms.length <= 4 ? 10 : 7;
+  return ms.map((m, i) => ({ id: uid(), title: m, owner: i % 2 ? owner : lead, due: addDays(start, (i + 1) * gap) }));
+}
 
 export const invNo = (n: number) => `INV-${String(n).padStart(4, "0")}`;
 
-export function invoicePlan(total: number, start: string, weeks: number, seq: number): Invoice[] {
-  const launch = addDays(start, weeks * 7);
-  const mid = addDays(start, Math.round((weeks * 7) / 2));
+export function invoicePlan(total: number, start: string, steps: { due: string }[], seq: number): Invoice[] {
+  const dates = steps.map((s) => s.due).sort();
+  const launch = dates.at(-1) ?? addDays(start, 30);
+  const mid = dates[Math.floor((dates.length - 1) / 2)] ?? addDays(start, 15);
   const dep = Math.round(total * 0.4);
   const midAmt = Math.round(total * 0.3);
   return [
@@ -158,11 +167,9 @@ export function invoicePlan(total: number, start: string, weeks: number, seq: nu
   ];
 }
 
-/** Turns one form into a whole project: tasks, invoices and a draft contract from the sector pack. */
+/** Turns one form into a whole project: the chosen steps, invoices and a draft contract from the sector pack. */
 export function createProject(input: NewProjectInput, seq: number): Project {
-  const pack = SECTORS[input.sector];
-  const launchDate = addDays(input.startDate, input.weeks * 7);
-  const n = pack.milestones.length;
+  const steps = [...input.steps].filter((s) => s.title.trim()).sort((a, b) => a.due.localeCompare(b.due));
   return {
     id: uid(),
     clientId: input.clientId,
@@ -170,24 +177,36 @@ export function createProject(input: NewProjectInput, seq: number): Project {
     sector: input.sector,
     total: input.total,
     startDate: input.startDate,
-    launchDate,
+    launchDate: steps.at(-1)?.due ?? addDays(input.startDate, 30),
     lead: input.lead,
-    contract: { source: "template", status: "draft", clauses: pack.clauses },
-    tasks: pack.milestones.map((m, i) => ({
-      id: uid(),
-      title: m,
-      owner: i % 2 ? input.owner : input.lead,
-      due: addDays(input.startDate, Math.round(((i + 1) * input.weeks * 7) / n)),
-      status: "todo",
-    })),
-    invoices: invoicePlan(input.total, input.startDate, input.weeks, seq),
+    contract: { source: "template", status: "draft", clauses: SECTORS[input.sector].clauses },
+    tasks: steps.map((s) => ({ id: s.id, title: s.title.trim(), owner: s.owner.trim() || input.lead, due: s.due, status: "todo" })),
+    invoices: invoicePlan(input.total, input.startDate, steps, seq),
     updates: [],
   };
 }
 
-export function newClient(company: string, contact: string, email: string): Client {
+/** Readable temporary password, e.g. "maple-4821-river". */
+export function randomPassword(): string {
+  const words = ["maple", "river", "cedar", "amber", "delta", "lotus", "ember", "coral", "orbit", "pixel", "sunny", "tiger"];
+  const pick = () => words[crypto.getRandomValues(new Uint32Array(1))[0] % words.length];
+  return `${pick()}-${1000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 9000)}-${pick()}`;
+}
+
+export function newClient(company: string, contact: string, email: string, access: Client["access"] = "invite"): Client {
   const slug = company.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "client";
-  return { id: `${slug}-${uid().slice(0, 4)}`, company, contact, email, inviteCode: uid() + uid(), invitedAt: now() };
+  const c: Client = { id: `${slug}-${uid().slice(0, 4)}`, company, contact, email, access, inviteCode: uid() + uid(), invitedAt: now() };
+  return access === "password" ? { ...c, password: randomPassword(), tempPassword: true } : c;
+}
+
+/** A mailto: link that opens the studio's email app with the invite or login details filled in. */
+export function inviteMailto(c: Client, origin: string, studio: string, owner: string): string {
+  const first = firstName(c.contact);
+  const body =
+    c.access === "password"
+      ? `Hi ${first},\n\nWe have set up your ${studio} client account. Everything for our work together lives there: your contract, invoices, progress and messages.\n\nSign in: ${origin}/login\nEmail: ${c.email}\nTemporary password: ${c.password}\n\nYou will choose your own password the first time you sign in.\n\n${owner}, ${studio}`
+      : `Hi ${first},\n\nYour ${studio} client account is ready. Open this link to set your password, then you will find your contract, invoices, progress and messages in one place:\n\n${origin}/invite/${c.inviteCode}\n\n${owner}, ${studio}`;
+  return `mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(`Your ${studio} client account`)}&body=${encodeURIComponent(body)}`;
 }
 
 /** Text that the client signs. Its SHA-256 goes on the signature record so any later edit is detectable. */

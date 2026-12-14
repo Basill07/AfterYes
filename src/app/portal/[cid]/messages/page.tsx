@@ -9,7 +9,7 @@ function Messages() {
   const c = useClient();
   return (
     <>
-      <PageHead icon={false} title="Messages" sub={`One conversation with ${STUDIO.name} for all your projects. Confirmations, quotes and updates land here too.`} />
+      <PageHead icon={false} title="Messages" sub={`Your conversation with ${STUDIO.name}, for every project.`} />
       <Chat clientId={c.id} side="client" me={c.contact} className="h-[min(74dvh,820px)]" />
     </>
   );

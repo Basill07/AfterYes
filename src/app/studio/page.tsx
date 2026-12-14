@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Table } from "@/components/table";
-import { Bar, ButtonLink, Label, PageHead, Pill, Section, Skeleton, Stat } from "@/components/ui";
+import { Bar, Label, PageHead, Pill, Section, Skeleton, Stat } from "@/components/ui";
 import { clientOf, formatDate, formatWhen, health, longestWait, money, openRequests, pendingConfirms, progress, quotesWaiting, stageName, unpaidOf } from "@/lib/logic";
 import { STUDIO } from "@/lib/seed";
 import { useStore } from "@/lib/store";
@@ -47,10 +47,10 @@ export default function Dashboard() {
     <>
       <PageHead
         title="Studio"
-        sub={`${greeting()}, ${STUDIO.owner}. ${requests.length} new request${requests.length === 1 ? "" : "s"} to quote, ${confirms.length} confirmation${confirms.length === 1 ? "" : "s"} waiting on clients.`}
+        sub={`${greeting()}, ${STUDIO.owner}. ${inbox.length ? `${inbox.length} thing${inbox.length === 1 ? "" : "s"} need${inbox.length === 1 ? "s" : ""} you.` : "Nothing needs you right now."}`}
       />
 
-      <Section label="Studio at a glance">
+      <Section label="At a glance">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat label="Clients" value={data.clients.length} sub={`${data.clients.filter((c) => !c.joinedAt).length} invite pending`} />
           <Stat label="Active projects" value={active.length} sub={`${unsigned.length} contract${unsigned.length === 1 ? "" : "s"} unsigned`} />
@@ -59,17 +59,8 @@ export default function Dashboard() {
         </div>
       </Section>
 
-      <Section label="Quick actions">
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink href="/studio/new" variant="primary">New project</ButtonLink>
-          <ButtonLink href="/studio/clients?invite=1">Invite a client</ButtonLink>
-          <ButtonLink href="/studio/requests">Requests and quotes</ButtonLink>
-          <ButtonLink href="/portal/lumen">Preview a client account</ButtonLink>
-        </div>
-      </Section>
-
       <div className="grid gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <Section label={`Inbox · ${inbox.length}`}>
+        <Section label="Needs you">
           <div className="flex flex-col border-t border-line">{inbox.map((x) => x.el)}</div>
           {!inbox.length && <p className="text-[13px] text-mute">Nothing new.</p>}
         </Section>
@@ -106,7 +97,6 @@ export default function Dashboard() {
           })}
         />
       </Section>
-      <p className="text-[12px] text-faint">All names and numbers here are sample data.</p>
     </>
   );
 }

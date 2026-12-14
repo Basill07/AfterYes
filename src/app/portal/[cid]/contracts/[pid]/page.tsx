@@ -49,7 +49,7 @@ function ContractPage() {
       <PageHead
         icon={false}
         title={p.title}
-        sub={p.contract.status === "signed" ? "Signed. Download the PDF with its signature certificate any time." : "Read it through, then sign at the bottom. Questions? Ask in Messages before signing."}
+        sub={p.contract.status === "signed" ? "Signed. You can download a signed copy any time." : "Read it through, then sign at the bottom."}
         action={
           <div className="flex flex-wrap gap-2">
             <ButtonLink href={`/portal/${c.id}/messages`}>Ask a question</ButtonLink>

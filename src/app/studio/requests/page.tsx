@@ -26,7 +26,7 @@ export default function Requests() {
 
   return (
     <>
-      <PageHead title="Requests" sub="Change requests and new-work requests from every client. Scope one with AI, adjust the numbers, and send a quote the client can accept in one click. Accepted quotes become tasks and invoices automatically." />
+      <PageHead title="Requests" sub="Turn what clients ask for into quotes. Accepted quotes become tasks and invoices." />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <Section label={`All requests · ${list.length}`}>
           <div className="flex flex-col border-t border-line">

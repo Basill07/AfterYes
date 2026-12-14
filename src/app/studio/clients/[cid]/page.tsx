@@ -6,7 +6,7 @@ import { Chat } from "@/components/chat/chat";
 import { ContractStatus } from "@/components/contract-doc";
 import { CopyInvite } from "@/components/copy-invite";
 import { RequestCard } from "@/components/requests";
-import { Bar, ButtonLink, Label, PageHead, Pill, Section, Skeleton } from "@/components/ui";
+import { Bar, ButtonLink, PageHead, Section, Skeleton } from "@/components/ui";
 import { clientProjects, formatDate, formatWhen, money, progress, stageName, unpaidOf } from "@/lib/logic";
 import { STUDIO } from "@/lib/seed";
 import { useStore } from "@/lib/store";
@@ -59,10 +59,6 @@ export default function ClientPage() {
               {!reqs.length && <p className="text-[13px] text-mute">No requests yet.</p>}
             </div>
           </Section>
-          <div className="rounded-xl border border-line p-4 text-[12.5px] text-mute">
-            <Label as="p" className="mb-1.5">How this chat works</Label>
-            One chat per client, shared across projects. Tag a message with a project, attach images, or switch on <span className="text-ink">Ask for confirmation</span> to send a card {c.contact.split(" ")[0]} can approve or push back on. Everything is timestamped. <Pill tone="muted">{STUDIO.name}</Pill>
-          </div>
         </div>
         <Section label="Chat">
           <Chat clientId={c.id} side="agency" me={STUDIO.owner} className="h-[min(80dvh,860px)] lg:sticky lg:top-0" />

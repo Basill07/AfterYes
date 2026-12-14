@@ -3,20 +3,22 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { addDays, invNo, isoDate, now, quoteTotal, uid } from "./logic";
 import { seedData } from "./seed";
+import type { Step } from "./logic";
 import type { Client, ClientRequest, Confirm, Contract, Data, Message, Project, Quote, Signature, TaskStatus, Update } from "./types";
 
-const KEY = "afteryes:v2";
+const KEY = "afteryes:v3";
 
 type NewMessage = { clientId: string; projectId?: string; from: Message["from"]; author: string; text?: string; images?: string[]; confirm?: string };
 
 type Actions = {
   addClient: (c: Client) => void;
-  acceptInvite: (cid: string) => void;
   addProject: (p: Project) => void;
   updateContract: (pid: string, c: Partial<Contract>) => void;
   sendContract: (pid: string, author: string) => void;
   signContract: (pid: string, s: Signature) => void;
+  signIn: (cid: string, profile: { contact: string; phone?: string; password: string }) => void;
   moveTask: (pid: string, tid: string, status: TaskStatus) => void;
+  setSteps: (pid: string, steps: Step[]) => void;
   pay: (pid: string, iid: string) => void;
   complete: (pid: string) => void;
   postUpdate: (pid: string, u: Omit<Update, "id" | "at">) => void;
@@ -75,7 +77,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
     return {
       addClient: (c) => setData((d) => ({ ...d, clients: [c, ...d.clients] })),
-      acceptInvite: (cid) => setData((d) => ({ ...d, clients: d.clients.map((c) => (c.id === cid && !c.joinedAt ? { ...c, joinedAt: now() } : c)) })),
       addProject: (p) => setData((d) => ({ ...d, projects: [p, ...d.projects], seq: d.seq + p.invoices.length })),
       updateContract: (pid, c) => editProject(pid, (p) => ({ ...p, contract: { ...p.contract, ...c } })),
       sendContract: (pid, author) =>
@@ -95,6 +96,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             projects: d.projects.map((x) => (x.id === pid ? { ...x, contract: { ...x.contract, status: "signed", signature: s } } : x)),
             messages: [...d.messages, event(d, pid, "client", s.name, `Contract signed for ${p.title}`)],
           };
+        }),
+      signIn: (cid, { contact, phone, password }) =>
+        setData((d) => ({
+          ...d,
+          clients: d.clients.map((c) => (c.id === cid ? { ...c, contact, phone, password, tempPassword: false, joinedAt: c.joinedAt ?? now() } : c)),
+        })),
+      setSteps: (pid, steps) =>
+        editProject(pid, (p) => {
+          const old = new Map(p.tasks.map((t) => [t.id, t]));
+          const tasks = steps
+            .filter((s) => s.title.trim())
+            .sort((a, b) => a.due.localeCompare(b.due))
+            .map((s) => ({ ...(old.get(s.id) ?? { status: "todo" as const }), id: s.id, title: s.title.trim(), owner: s.owner.trim() || p.lead, due: s.due }));
+          return { ...p, tasks, launchDate: tasks.at(-1)?.due ?? p.launchDate };
         }),
       moveTask: (pid, tid, status) => editProject(pid, (p) => ({ ...p, tasks: p.tasks.map((t) => (t.id === tid ? { ...t, status } : t)) })),
       pay: (pid, iid) =>

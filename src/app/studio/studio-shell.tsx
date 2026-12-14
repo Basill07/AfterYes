@@ -12,8 +12,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
     { href: "/studio", label: "Dashboard" },
     { href: "/studio/clients", label: "Clients" },
     { href: "/studio/requests", label: "Requests", badge: ready ? openRequests(data).length : 0 },
-    { href: "/studio/new", label: "New project" },
-    { href: "/studio/packs", label: "Sector packs" },
+    { href: "/studio/packs", label: "Templates" },
   ];
   return (
     <Shell mode="agency" nav={nav} who={{ initial: STUDIO.owner[0], name: STUDIO.owner, sub: STUDIO.name }}>

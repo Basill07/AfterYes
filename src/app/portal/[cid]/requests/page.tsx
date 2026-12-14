@@ -6,7 +6,6 @@ import { QuoteCard, RequestCard } from "@/components/requests";
 import { useToast } from "@/components/toast";
 import { Button, Label, PageHead, Section, cx } from "@/components/ui";
 import { clientProjects } from "@/lib/logic";
-import { STUDIO } from "@/lib/seed";
 import { useStore } from "@/lib/store";
 import { ClientGate, useClient } from "../portal-shell";
 
@@ -29,7 +28,7 @@ function Requests() {
 
   return (
     <>
-      <PageHead title="Requests and quotes" sub={`Ask for a change on a project, or for a quote on something new. ${STUDIO.name} replies with a priced quote you can accept in one click.`} />
+      <PageHead title="Requests" sub="Ask for a change or for new work. You get a quote to accept or decline." />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <Section label="New request">

@@ -14,7 +14,7 @@ function Contracts() {
   const ps = clientProjects(data, c.id).filter((p) => p.contract.status !== "draft");
   return (
     <>
-      <PageHead title="Contracts" sub="Every agreement with the studio. Sign in the browser with a drawn or typed signature, and download a signed PDF with its certificate any time." />
+      <PageHead title="Contracts" sub="Sign online and download a signed copy any time." />
       <Table
         cols="minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.6fr) minmax(0,0.8fr) 190px"
         head={["Project", "Fee", "Signed", "Status", ""]}

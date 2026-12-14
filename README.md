@@ -15,16 +15,19 @@ When a client says yes, a studio invites them to their own AfterYes account. One
 | ![Chat](docs/screenshots/03-client-chat-confirmations.png) | ![Contract builder](docs/screenshots/05-studio-contract-ai.png) |
 | **Signed contract** | **Quote scoped with AI** |
 | ![Signed contract](docs/screenshots/07-signed-contract.png) | ![Quote builder](docs/screenshots/08-studio-quote-builder.png) |
+| **Steps with estimated dates** | **What the client sees** |
+| ![New project steps](docs/screenshots/15-studio-new-project-steps.png) | ![Client steps and dates](docs/screenshots/16-client-steps-and-dates.png) |
 
 ## The workflow
 
 **Studio side**
 
-1. **Invite the client.** They get a welcome page and set a password. One client account, many projects.
-2. **Prepare the contract.** Upload your own PDF, start from a sector template, or write a few lines and let Claude draft the clauses. Edit, then send.
-3. **Post progress reports** with images. Claude can draft the text from the tracker.
-4. **Chat with the client.** One chat per client; every message can be tagged with a project. Switch on *Ask for confirmation* to send a card the client approves or pushes back on, with a timestamp.
-5. **Quote requests.** Claude turns a vague client request into a scope, priced line items, tasks and a timeline. You adjust and send.
+1. **Add the client** in one of two ways: email them an invite link so they set up their own profile, or create the account with their email and a random temporary password they change on first sign-in. One client account, many projects.
+2. **Plan the steps.** Pick the project's steps (suggested per type of work), who does each, and an estimated completion date. The client sees the same steps and dates.
+3. **Prepare the contract.** Upload your own PDF, start from a sector template, or write a few lines and let Claude draft the clauses. Edit, then send.
+4. **Post progress reports** with images. Claude can draft the text from the tracker.
+5. **Chat with the client.** One chat per client; every message can be tagged with a project. Switch on *Ask for confirmation* to send a card the client approves or pushes back on, with a timestamp.
+6. **Quote requests.** Claude turns a vague client request into a scope, priced line items, tasks and a timeline. You adjust and send.
 
 **Client side**
 

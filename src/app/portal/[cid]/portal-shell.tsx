@@ -22,7 +22,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
     { href: `${base}/messages`, label: "Messages", badge: todo?.confirms.length },
     { href: `${base}/contracts`, label: "Contracts", badge: todo?.contracts.length },
     { href: `${base}/invoices`, label: "Invoices", badge: todo?.invoices.length },
-    { href: `${base}/requests`, label: "Requests and quotes", badge: todo?.quotes.length },
+    { href: `${base}/requests`, label: "Requests", badge: todo?.quotes.length },
   ];
   if (c) {
     nav.push({ heading: "Projects" });
@@ -50,8 +50,8 @@ export function ClientGate({ children }: { children: ReactNode }) {
     return (
       <PageHead
         title="Your account is waiting"
-        sub={`${STUDIO.name} has invited ${c.company}. Accept the invite to see your contract, invoices and progress.`}
-        action={<ButtonLink href={`/invite/${c.inviteCode}`} variant="primary">Accept invite</ButtonLink>}
+        sub={`${STUDIO.name} has set up an account for ${c.company}. ${c.access === "password" ? "Sign in with the details they emailed you." : "Open your invite to set your password."}`}
+        action={<ButtonLink href={c.access === "password" ? "/login" : `/invite/${c.inviteCode}`} variant="primary">{c.access === "password" ? "Sign in" : "Accept invite"}</ButtonLink>}
       />
     );
   return children;

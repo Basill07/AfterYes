@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ButtonLink, Label, Logo } from "@/components/ui";
 
 const STEPS = [
@@ -13,7 +14,7 @@ export default function Home() {
     <main className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-16 px-5 py-7 sm:px-10">
       <header className="flex items-center justify-between">
         <Logo />
-        <a href="https://github.com/Basill07/afteryes" className="text-[13px] text-mute hover:text-ink">GitHub</a>
+        <nav className="flex items-center gap-5 text-[13px]"><a href="https://github.com/Basill07/afteryes" className="text-mute hover:text-ink">GitHub</a><Link href="/login" className="text-ink hover:underline">Client sign in</Link></nav>
       </header>
       <section className="flex flex-col gap-7 pt-[6vh]">
         <Label as="p">Client management, after the contract</Label>

@@ -62,6 +62,11 @@ export function Shell({
     <div className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[220px_minmax(0,1fr)] md:grid-rows-1">
       <aside className="hidden min-h-0 flex-col gap-6 border-r border-line bg-bg px-3 py-5 md:flex">
         <Link href="/" className="px-2.5"><Logo small /></Link>
+        {mode === "agency" && (
+          <Link href="/studio/new" className="mx-1 flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-ink text-[13px] font-semibold text-bg transition hover:opacity-90">
+            <span aria-hidden className="text-[16px] leading-none">+</span> New project
+          </Link>
+        )}
         <div className="flex min-h-0 flex-col gap-2">
           <Label as="p" className="px-2.5 font-semibold text-ink">{title}</Label>
           <nav className="flex flex-col gap-0.5 overflow-y-auto">{links()}</nav>

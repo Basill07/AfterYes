@@ -63,11 +63,11 @@ export function seedData(today = isoDate()): Data {
   return {
     seq: 150,
     clients: [
-      { id: "lumen", company: "Lumen Coffee", contact: "Meera Nair", email: "meera@lumen.example", inviteCode: "lumen-welcome", invitedAt: at(-13, 10), joinedAt: at(-13, 12) },
-      { id: "aster", company: "Aster Health", contact: "Dev Menon", email: "dev@aster.example", inviteCode: "aster-welcome", invitedAt: at(-7, 10), joinedAt: at(-7, 15) },
-      { id: "kite", company: "Kite Running Co.", contact: "Sana Iqbal", email: "sana@kite.example", inviteCode: "kite-welcome", invitedAt: at(-31, 10), joinedAt: at(-31, 11) },
-      { id: "orbit", company: "Orbit Labs", contact: "Kabir Shah", email: "kabir@orbit.example", inviteCode: "orbit-welcome", invitedAt: at(-9, 10), joinedAt: at(-9, 13) },
-      { id: "saffron", company: "Saffron Kitchen", contact: "Leela Iyer", email: "leela@saffron.example", inviteCode: "saffron-welcome", invitedAt: at(0, 9) },
+      { id: "lumen", company: "Lumen Coffee", contact: "Meera Nair", email: "meera@lumen.example", access: "invite", password: "coffee123", inviteCode: "lumen-welcome", invitedAt: at(-13, 10), joinedAt: at(-13, 12) },
+      { id: "aster", company: "Aster Health", contact: "Dev Menon", email: "dev@aster.example", access: "invite", password: "demo1234", inviteCode: "aster-welcome", invitedAt: at(-7, 10), joinedAt: at(-7, 15) },
+      { id: "kite", company: "Kite Running Co.", contact: "Sana Iqbal", email: "sana@kite.example", access: "invite", password: "demo1234", inviteCode: "kite-welcome", invitedAt: at(-31, 10), joinedAt: at(-31, 11) },
+      { id: "orbit", company: "Orbit Labs", contact: "Kabir Shah", email: "kabir@orbit.example", access: "invite", password: "demo1234", inviteCode: "orbit-welcome", invitedAt: at(-9, 10), joinedAt: at(-9, 13) },
+      { id: "saffron", company: "Saffron Kitchen", contact: "Leela Iyer", email: "leela@saffron.example", access: "invite", inviteCode: "saffron-welcome", invitedAt: at(0, 9) },
     ],
     projects: [
       {

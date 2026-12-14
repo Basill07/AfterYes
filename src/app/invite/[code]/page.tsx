@@ -13,11 +13,12 @@ const field = "min-h-11 w-full rounded-lg border border-line2 bg-card px-3.5 tex
 /** Where an invited client lands: a welcome note from the studio and a one-step account setup. */
 export default function Invite() {
   const { code } = useParams<{ code: string }>();
-  const { ready, data, acceptInvite } = useStore();
+  const { ready, data, signIn } = useStore();
   const router = useRouter();
   const [pw, setPw] = useState("");
   const c = data.clients.find((x) => x.inviteCode === code);
   const [name, setName] = useState<string | null>(null);
+  const [phone, setPhone] = useState("");
 
   if (!ready) return <main className="min-h-dvh bg-bg" />;
   if (!c)
@@ -76,11 +77,12 @@ export default function Invite() {
             onSubmit={(e) => {
               e.preventDefault();
               if (pw.length < 6) return;
-              acceptInvite(c.id);
+              signIn(c.id, { contact: (name ?? c.contact).trim() || c.contact, phone: phone.trim() || undefined, password: pw });
               router.push(`/portal/${c.id}`);
             }}
           >
             <h2 className="text-[30px] font-bold">Set up your account</h2>
+            <p className="-mt-2 text-[14px] text-mute">One step. Then you are in.</p>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="i-name"><Label as="span">Your name</Label></label>
               <input id="i-name" value={name ?? c.contact} onChange={(e) => setName(e.target.value)} className={field} />
@@ -90,11 +92,15 @@ export default function Invite() {
               <input id="i-email" value={c.email} readOnly className={`${field} text-mute`} />
             </div>
             <div className="flex flex-col gap-1.5">
+              <label htmlFor="i-phone"><Label as="span">Phone (optional)</Label></label>
+              <input id="i-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91" className={field} autoComplete="tel" />
+            </div>
+            <div className="flex flex-col gap-1.5">
               <label htmlFor="i-pw"><Label as="span">Choose a password</Label></label>
               <input id="i-pw" type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="At least 6 characters" className={field} autoComplete="new-password" />
             </div>
             <Button type="submit" variant="primary" disabled={pw.length < 6} className="min-h-11">Create account</Button>
-            <p className="text-[12px] text-faint">Demo: nothing leaves your browser.</p>
+            <p className="text-[12px] text-faint">Already set up? <Link href="/login" className="text-ink underline">Sign in</Link></p>
           </form>
         )}
       </section>

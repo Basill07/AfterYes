@@ -20,9 +20,15 @@ export type Client = {
   company: string;
   contact: string;
   email: string;
+  phone?: string;
+  /** invite: the client gets a link and sets their own password. password: the studio created the account with a temporary password. */
+  access: "invite" | "password";
   inviteCode: string;
   invitedAt: string; // ISO datetime
-  joinedAt?: string; // ISO datetime, set when the client accepts the invite
+  joinedAt?: string; // ISO datetime, set on the client's first sign-in
+  /** Demo only: kept in browser storage so the sign-in flow can be tried. A real backend would hash it. */
+  password?: string;
+  tempPassword?: boolean;
 };
 
 export type TaskStatus = "todo" | "doing" | "done";
