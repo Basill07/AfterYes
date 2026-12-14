@@ -6,7 +6,7 @@ export const metadata = { title: "Sector packs" };
 export default function Packs() {
   return (
     <>
-      <PageHead title="Sector packs" sub="Each pack sets the milestones, client approvals, deliverables and contract clauses for one kind of work." />
+      <PageHead title="Templates" sub="Suggested steps, confirmations and contract clauses for each kind of work. You can change all of them per project." />
       <div className="grid gap-3 md:grid-cols-2">
         {SECTOR_LIST.map((s, i) => (
           <div key={s.id} className="flex flex-col gap-4 rounded-xl border border-line bg-card p-5">

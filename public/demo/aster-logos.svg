@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Helvetica, Arial">
+<rect width="1600" height="1000" fill="#f3f6f5"/>
+<g transform="translate(80 120)">
+<rect width="460" height="620" rx="18" fill="#ffffff"/>
+<g transform="translate(230 260)" fill="#1f6f63"><rect x="-26" y="-90" width="52" height="180" rx="26"/><rect x="-90" y="-26" width="180" height="52" rx="26"/></g>
+<text x="230" y="460" text-anchor="middle" font-size="40" font-weight="bold" fill="#123b35">aster</text>
+<text x="40" y="580" font-size="18" fill="#6b7f7b" letter-spacing="3">A · SOFT CROSS</text>
+</g>
+<g transform="translate(570 120)">
+<rect width="460" height="620" rx="18" fill="#123b35"/>
+<g transform="translate(230 250)"><path d="M0 -110 C70 -60 70 60 0 110 C-70 60 -70 -60 0 -110Z" fill="#8fd3c1"/><path d="M0 -90 V100" stroke="#123b35" stroke-width="8"/></g>
+<text x="230" y="460" text-anchor="middle" font-size="40" font-weight="bold" fill="#e8f5f1">aster health</text>
+<text x="40" y="580" font-size="18" fill="#8fd3c1" letter-spacing="3">B · LEAF MARK</text>
+</g>
+<g transform="translate(1060 120)">
+<rect width="460" height="620" rx="18" fill="#ffffff"/>
+<text x="230" y="300" text-anchor="middle" font-size="96" font-weight="bold" fill="#123b35" letter-spacing="-4">aster<tspan fill="#2fa58f">.</tspan></text>
+<text x="230" y="350" text-anchor="middle" font-size="20" fill="#6b7f7b" letter-spacing="8">HEALTH</text>
+<text x="40" y="580" font-size="18" fill="#6b7f7b" letter-spacing="3">C · WORDMARK</text>
+</g>
+<text x="80" y="860" font-size="22" fill="#6b7f7b">Three directions, first pass. Final concepts on Friday.</text>
+</svg>

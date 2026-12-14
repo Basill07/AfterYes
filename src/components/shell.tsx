@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Label, Logo, cx } from "./ui";
 
-export type NavItem = { href: string; label: string; badge?: number };
+export type NavItem = { href: string; label: string; badge?: number; heading?: undefined } | { heading: string; href?: undefined; label?: undefined; badge?: undefined };
 
 function ModeSwitch({ mode, clientHref }: { mode: "agency" | "client"; clientHref: string }) {
   const item = (on: boolean) => cx("grid min-h-8 place-items-center rounded-full text-[12px]", on ? "bg-ink font-semibold text-bg" : "text-mute hover:text-ink");
@@ -32,9 +32,15 @@ export function Shell({
 }) {
   const path = usePathname();
   // The longest matching href wins, so "/studio" is not active on "/studio/new".
-  const active = nav.map((n) => n.href).filter((h) => path === h || path.startsWith(h + "/")).sort((a, b) => b.length - a.length)[0];
+  const active = nav
+    .flatMap((n) => (n.href ? [n.href] : []))
+    .filter((h) => path === h || path.startsWith(h + "/"))
+    .sort((a, b) => b.length - a.length)[0];
   const links = (small = false) =>
-    nav.map((n) => (
+    nav.map((n) =>
+      n.heading !== undefined ? (
+        small ? null : <Label key={"h-" + n.heading} as="p" className="mt-4 mb-1 px-2.5 text-faint">{n.heading}</Label>
+      ) : (
       <Link
         key={n.href}
         href={n.href}
@@ -45,19 +51,25 @@ export function Shell({
           n.href === active ? "bg-raise text-ink" : "text-mute hover:text-ink",
         )}
       >
-        {n.label}
-        {!!n.badge && <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-ink px-1.5 text-[10px] font-semibold text-bg">{n.badge}</span>}
+        <span className="truncate">{n.label}</span>
+        {!!n.badge && <span className="grid h-[18px] min-w-[18px] flex-none place-items-center rounded-full bg-ink px-1.5 text-[10px] font-semibold text-bg">{n.badge}</span>}
       </Link>
-    ));
+      ),
+    );
   const title = mode === "agency" ? "Studio" : "Client portal";
 
   return (
     <div className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[220px_minmax(0,1fr)] md:grid-rows-1">
-      <aside className="hidden flex-col gap-6 border-r border-line bg-bg px-3 py-5 md:flex">
+      <aside className="hidden min-h-0 flex-col gap-6 border-r border-line bg-bg px-3 py-5 md:flex">
         <Link href="/" className="px-2.5"><Logo small /></Link>
-        <div className="flex flex-col gap-2">
+        {mode === "agency" && (
+          <Link href="/studio/new" className="mx-1 flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-ink text-[13px] font-semibold text-bg transition hover:opacity-90">
+            <span aria-hidden className="text-[16px] leading-none">+</span> New project
+          </Link>
+        )}
+        <div className="flex min-h-0 flex-col gap-2">
           <Label as="p" className="px-2.5 font-semibold text-ink">{title}</Label>
-          <nav className="flex flex-col gap-0.5">{links()}</nav>
+          <nav className="flex flex-col gap-0.5 overflow-y-auto">{links()}</nav>
         </div>
         <div className="mt-auto flex flex-col gap-4">
           <div className="flex items-center gap-2.5 px-2.5 text-[12px]">

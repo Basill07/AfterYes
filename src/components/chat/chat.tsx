@@ -1,0 +1,212 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { chatOf, clientProjects, formatWhen } from "@/lib/logic";
+import { useStore } from "@/lib/store";
+import type { Message } from "@/lib/types";
+import { Attachments, Gallery, ImagePicker } from "../gallery";
+import { QuoteCard, RequestCard } from "../requests";
+import { useToast } from "../toast";
+import { Button, Label, Pill, cx } from "../ui";
+
+type Side = "agency" | "client";
+
+/**
+ * One chat per client. Every message can be tagged with one of the client's projects,
+ * and the studio can turn a message into a confirmation card the client answers in place.
+ */
+export function Chat({ clientId, side, me, initialProject, className }: { clientId: string; side: Side; me: string; initialProject?: string; className?: string }) {
+  const { data, send } = useStore();
+  const projects = clientProjects(data, clientId);
+  const [filter, setFilter] = useState<string>("all");
+  const all = chatOf(data, clientId);
+  const shown = filter === "all" ? all : all.filter((m) => m.projectId === filter || (!m.projectId && !m.event));
+  const end = useRef<HTMLDivElement>(null);
+  const count = shown.length;
+
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [count, filter]);
+
+  const chip = (on: boolean) => cx("flex-none rounded-full border px-3 py-1 text-[12px] transition", on ? "border-ink bg-ink font-semibold text-bg" : "border-line2 text-mute hover:text-ink");
+
+  return (
+    <div className={cx("flex min-h-0 flex-col overflow-hidden rounded-xl border border-line bg-bg", className)}>
+      <div className="flex items-center gap-1.5 overflow-x-auto border-b border-line px-4 py-3 [scrollbar-width:none]">
+        <button className={chip(filter === "all")} onClick={() => setFilter("all")}>All projects</button>
+        {projects.map((p) => (
+          <button key={p.id} className={chip(filter === p.id)} onClick={() => setFilter(p.id)}>{p.title}</button>
+        ))}
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-5 sm:px-6" role="log" aria-label="Messages">
+        {shown.map((m, i) => (
+          <Item key={m.id} m={m} side={side} me={me} showTag={filter === "all"} prev={shown[i - 1]} />
+        ))}
+        {!shown.length && <p className="m-auto text-[13px] text-faint">No messages yet. Say hello.</p>}
+        <div ref={end} />
+      </div>
+      <Composer
+        side={side}
+        projects={projects.map((p) => ({ id: p.id, title: p.title }))}
+        defaultProject={filter !== "all" ? filter : initialProject ?? projects.find((p) => !p.completedAt)?.id}
+        onSend={(x) => send({ clientId, from: side, author: me, ...x })}
+      />
+    </div>
+  );
+}
+
+function Item({ m, side, me, showTag, prev }: { m: Message; side: Side; me: string; showTag: boolean; prev?: Message }) {
+  const { project, data } = useStore();
+  const p = m.projectId ? project(m.projectId) : undefined;
+  if (m.event)
+    return (
+      <div className="flex items-center gap-3 py-1 text-[11.5px] text-faint">
+        <span className="h-px flex-1 bg-line" />
+        <span className="text-center"><span className="text-mute">{m.event}</span> · {formatWhen(m.at)}</span>
+        <span className="h-px flex-1 bg-line" />
+      </div>
+    );
+  const mine = m.from === side;
+  const req = m.requestId ? data.requests.find((r) => r.id === m.requestId) : undefined;
+  const sameAuthor = prev && !prev.event && prev.author === m.author && new Date(m.at).getTime() - new Date(prev.at).getTime() < 30 * 60_000;
+  return (
+    <div className={cx("flex max-w-[min(560px,92%)] flex-col gap-1.5", mine ? "items-end self-end" : "items-start self-start")}>
+      {!sameAuthor && (
+        <div className={cx("flex items-center gap-2 text-[11.5px]", mine && "flex-row-reverse")}>
+          <span className="grid size-6 place-items-center rounded-full border border-line2 text-[10px] font-semibold">{m.author[0]}</span>
+          <span className="font-medium">{m.author === me ? "You" : m.author}</span>
+          <span className="text-faint">{formatWhen(m.at)}</span>
+        </div>
+      )}
+      {req && m.kind === "request" ? (
+        <div className="w-[min(460px,80vw)]"><RequestCard r={req} side={side} /></div>
+      ) : req && m.kind === "quote" ? (
+        <div className="w-[min(460px,80vw)]"><QuoteCard r={req} side={side} author={me} /></div>
+      ) : m.confirm ? (
+        <ConfirmCard m={m} side={side} />
+      ) : (
+        <div className={cx("flex flex-col gap-2 rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed", mine ? "rounded-tr-md bg-ink text-bg" : "rounded-tl-md border border-line bg-card")}>
+          {m.text && <p className="whitespace-pre-wrap">{m.text}</p>}
+          {m.images && <Gallery images={m.images} className="w-[min(420px,72vw)]" />}
+        </div>
+      )}
+      {showTag && p && <span className="text-[10.5px] tracking-[0.12em] text-faint uppercase">{p.title}</span>}
+    </div>
+  );
+}
+
+function ConfirmCard({ m, side }: { m: Message; side: Side }) {
+  const { resolveConfirm } = useStore();
+  const toast = useToast();
+  const [asking, setAsking] = useState(false);
+  const [note, setNote] = useState("");
+  const c = m.confirm!;
+  return (
+    <div className="flex w-[min(460px,80vw)] flex-col gap-3 rounded-xl border border-line2 bg-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <Label as="p">Needs your confirmation</Label>
+          <h3 className="mt-1 font-sans text-[15px] font-semibold tracking-normal">{c.title}</h3>
+        </div>
+        {c.state === "approved" ? <Pill tone="solid">Approved</Pill> : c.state === "changes" ? <Pill>Changes requested</Pill> : <Pill tone="warn">Waiting</Pill>}
+      </div>
+      {m.text && <p className="text-[13px] leading-relaxed text-mute">{m.text}</p>}
+      {m.images && <Gallery images={m.images} />}
+      {c.note && <p className="rounded-lg bg-raise px-3 py-2 text-[13px]">“{c.note}”</p>}
+      {c.state !== "pending" && c.resolvedAt && <p className="text-[11px] text-faint">{c.state === "approved" ? "Approved" : "Answered"} {formatWhen(c.resolvedAt)}</p>}
+      {c.state === "pending" && side === "client" && (
+        asking ? (
+          <form
+            className="flex flex-col gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!note.trim()) return;
+              resolveConfirm(m.id, "changes", note.trim());
+              toast(`Sent to ${m.author}.`);
+            }}
+          >
+            <label htmlFor={`note-${m.id}`} className="sr-only">What should change?</label>
+            <textarea id={`note-${m.id}`} autoFocus rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What should change?" className="w-full rounded-lg border border-line2 bg-panel p-2.5 text-base sm:text-[13px]" />
+            <div className="flex gap-2">
+              <Button type="submit" variant="primary" disabled={!note.trim()}>Send changes</Button>
+              <Button type="button" variant="ghost" onClick={() => setAsking(false)}>Cancel</Button>
+            </div>
+          </form>
+        ) : (
+          <div className="flex gap-2">
+            <Button variant="primary" onClick={() => { resolveConfirm(m.id, "approved"); toast(`Approved. ${m.author} has been told.`); }}>Approve</Button>
+            <Button onClick={() => setAsking(true)}>Request changes</Button>
+          </div>
+        )
+      )}
+      {c.state === "pending" && side === "agency" && <p className="text-[12px] text-faint">Waiting on the client. They can approve or ask for changes right here.</p>}
+    </div>
+  );
+}
+
+function Composer({ side, projects, defaultProject, onSend }: { side: Side; projects: { id: string; title: string }[]; defaultProject?: string; onSend: (x: { projectId?: string; text?: string; images?: string[]; confirm?: string }) => void }) {
+  const [text, setText] = useState("");
+  const [images, setImages] = useState<string[]>([]);
+  const [pid, setPid] = useState(defaultProject ?? "");
+  const [confirm, setConfirm] = useState(false);
+  const [title, setTitle] = useState("");
+  const project = pid;
+  const ok = confirm ? !!(title.trim() && project) : !!(text.trim() || images.length);
+
+  function submit() {
+    if (!ok) return;
+    onSend({ projectId: project || undefined, text: text.trim() || undefined, images: images.length ? images : undefined, confirm: confirm ? title.trim() : undefined });
+    setText("");
+    setImages([]);
+    setTitle("");
+    setConfirm(false);
+  }
+
+  return (
+    <form className="flex flex-col gap-2.5 border-t border-line bg-panel px-4 py-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      {confirm && (
+        <div className="flex items-center gap-2">
+          <Label as="span" className="flex-none">Confirm</Label>
+          <label htmlFor="confirm-title" className="sr-only">What should the client confirm?</label>
+          <input id="confirm-title" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What should they confirm? e.g. Final logo" className="min-h-9 flex-1 rounded-full border border-line2 bg-card px-3.5 text-base sm:text-[13px]" />
+        </div>
+      )}
+      <Attachments images={images} onRemove={(i) => setImages((xs) => xs.filter((_, j) => j !== i))} />
+      <label htmlFor={`compose-${side}`} className="sr-only">Message</label>
+      <textarea
+        id={`compose-${side}`}
+        rows={2}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            submit();
+          }
+        }}
+        placeholder={confirm && !project ? "Pick a project for the confirmation below" : confirm ? "Add context for the confirmation (optional)" : side === "agency" ? "Write to the client…" : "Write to the studio…"}
+        className="w-full resize-none rounded-lg border border-line bg-card p-3 text-base leading-relaxed sm:text-[14px]"
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <label htmlFor={`project-${side}`} className="sr-only">Project</label>
+        <select id={`project-${side}`} value={project} onChange={(e) => setPid(e.target.value)} className="min-h-9 max-w-48 rounded-full border border-line2 bg-card px-3 text-[13px]">
+          <option value="">General</option>
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+        </select>
+        <ImagePicker onAdd={(urls) => setImages((xs) => [...xs, ...urls].slice(0, 6))} label="Images" />
+        {side === "agency" && (
+          <button
+            type="button"
+            aria-pressed={confirm}
+            onClick={() => setConfirm((x) => !x)}
+            className={cx("inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] transition", confirm ? "border-ink bg-raise text-ink" : "border-line2 text-mute hover:text-ink")}
+          >
+            <span className={cx("size-3 rounded-full border", confirm ? "border-ink bg-ink" : "border-line2")} />
+            Ask for confirmation
+          </button>
+        )}
+        <Button type="submit" variant="primary" disabled={!ok} className="ml-auto">{confirm ? "Send for confirmation" : "Send"}</Button>
+      </div>
+    </form>
+  );
+}
