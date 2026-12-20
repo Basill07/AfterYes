@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { clientOf, firstName, formatWhen, progressFacts } from "@/lib/logic";
+import { aiFallbackNote } from "@/lib/ai-client";
+import { clientOf, firstName, formatWhen, progressFacts, weeklyContext } from "@/lib/logic";
 import { STUDIO } from "@/lib/seed";
 import { useStore } from "@/lib/store";
 import type { Project } from "@/lib/types";
@@ -32,7 +33,7 @@ export function ProgressFeed({ p, empty = "No progress reports yet." }: { p: Pro
   );
 }
 
-/** Studio form for a progress report: title, text (drafted by Claude from the tracker), and images. */
+/** Studio form for a progress report: title, text (Claude drafts it from step changes and the week's chat), and images. */
 export function UpdateComposer({ p }: { p: Project }) {
   const { data, postUpdate } = useStore();
   const toast = useToast();
@@ -44,22 +45,24 @@ export function UpdateComposer({ p }: { p: Project }) {
 
   async function draft() {
     setBusy(true);
-    const facts = progressFacts(data, p);
+    const fallback = progressFacts(data, p);
+    const week = Math.max(1, p.updates.length + 1);
     try {
-      const res = await fetch("/api/weekly-update", {
+      const res = await fetch("/api/ai/summary", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ facts, contact: firstName(c.contact), studio: STUDIO.name, lead: p.lead }),
+        body: JSON.stringify({ context: weeklyContext(data, p), fallback, week, contact: firstName(c.contact), studio: STUDIO.name, lead: p.lead }),
       });
       const d = await res.json();
-      setText(d.text || facts);
-      if (d.source !== "ai") toast("AI is off in this demo, so this is the plain summary from the tracker.");
+      setText(d.text || fallback);
+      if (d.title) setTitle(d.title);
+      if (d.source !== "ai") toast(aiFallbackNote(d.keySource, "this is the plain summary from the tracker"));
     } catch {
-      setText(facts);
+      setText(fallback);
+      if (!title) setTitle(`Week ${week}: progress`);
     } finally {
       setBusy(false);
     }
-    if (!title) setTitle(`Week ${Math.max(1, p.updates.length + 1)}: progress`);
   }
 
   return (
@@ -77,7 +80,7 @@ export function UpdateComposer({ p }: { p: Project }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Label as="p">New progress report for {c.company}</Label>
-        <Button type="button" onClick={draft} disabled={busy}>{busy ? "Writing…" : "✦ Draft from tracker with AI"}</Button>
+        <Button type="button" onClick={draft} disabled={busy}>{busy ? "Writing…" : "✦ Write weekly summary with AI"}</Button>
       </div>
       <label htmlFor="u-title" className="sr-only">Title</label>
       <input id="u-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title, e.g. Week 3: build is half way" className="min-h-10 rounded-lg border border-line bg-panel px-3 text-base font-semibold sm:text-[14px]" />

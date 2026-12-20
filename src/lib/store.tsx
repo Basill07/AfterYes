@@ -1,12 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { addDays, invNo, isoDate, now, quoteTotal, uid } from "./logic";
+import { addDays, firstName, handoverOf, invNo, isoDate, now, quoteTotal, uid } from "./logic";
 import { seedData } from "./seed";
 import type { Step } from "./logic";
-import type { Client, ClientRequest, Confirm, Contract, Data, Message, Project, Quote, Signature, TaskStatus, Update } from "./types";
+import type { Client, ClientRequest, Confirm, Contract, Data, Handover, Message, Project, Quote, Signature, TaskStatus, Testimonial, Update } from "./types";
 
-const KEY = "afteryes:v3";
+const KEY = "afteryes:v4";
 
 type NewMessage = { clientId: string; projectId?: string; from: Message["from"]; author: string; text?: string; images?: string[]; confirm?: string };
 
@@ -21,6 +21,9 @@ type Actions = {
   setSteps: (pid: string, steps: Step[]) => void;
   pay: (pid: string, iid: string) => void;
   complete: (pid: string) => void;
+  setHandover: (pid: string, fn: (h: Handover) => Handover) => void;
+  receiveItem: (pid: string, itemId: string, author: string) => void;
+  submitTestimonial: (pid: string, t: Omit<Testimonial, "at">) => void;
   postUpdate: (pid: string, u: Omit<Update, "id" | "at">) => void;
   send: (m: NewMessage) => void;
   resolveConfirm: (mid: string, state: Exclude<Confirm["state"], "pending">, note?: string) => void;
@@ -124,11 +127,58 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           };
         }),
       complete: (pid) =>
-        setData((d) => ({
-          ...d,
-          projects: d.projects.map((p) => (p.id === pid ? { ...p, completedAt: isoDate(), tasks: p.tasks.map((t) => ({ ...t, status: "done" as const })) } : p)),
-          messages: [...d.messages, event(d, pid, "agency", "Studio", `${d.projects.find((p) => p.id === pid)!.title} is complete`)],
-        })),
+        setData((d) => {
+          const p = d.projects.find((x) => x.id === pid)!;
+          const c = d.clients.find((x) => x.id === p.clientId)!;
+          const today = isoDate();
+          const h = handoverOf(p);
+          const handover: Handover = {
+            ...h,
+            items: h.items.map((i) => ({ ...i, handedAt: i.handedAt ?? today })),
+            testimonialAskedAt: h.testimonialAskedAt ?? now(),
+          };
+          const ask = h.testimonialAskedAt
+            ? []
+            : [
+                msg({
+                  clientId: p.clientId,
+                  projectId: pid,
+                  from: "agency",
+                  author: p.lead,
+                  kind: "testimonial",
+                  text: `Thank you for trusting us with ${p.title.toLowerCase()}, ${firstName(c.contact)}. If you have a minute, a few words about working with us would mean a lot.`,
+                }),
+              ];
+          return {
+            ...d,
+            projects: d.projects.map((x) => (x.id === pid ? { ...x, completedAt: today, handover, tasks: x.tasks.map((t) => ({ ...t, status: "done" as const })) } : x)),
+            messages: [...d.messages, event(d, pid, "agency", "Studio", `${p.title} is complete. Support runs ${h.supportDays} days`), ...ask],
+          };
+        }),
+      setHandover: (pid, fn) => editProject(pid, (p) => ({ ...p, handover: fn(handoverOf(p)) })),
+      receiveItem: (pid, itemId, author) =>
+        setData((d) => {
+          const p = d.projects.find((x) => x.id === pid)!;
+          const h = handoverOf(p);
+          const item = h.items.find((i) => i.id === itemId);
+          if (!item || item.receivedAt) return d;
+          const handover = { ...h, items: h.items.map((i) => (i.id === itemId ? { ...i, receivedAt: isoDate() } : i)) };
+          return {
+            ...d,
+            projects: d.projects.map((x) => (x.id === pid ? { ...x, handover } : x)),
+            messages: [...d.messages, event(d, pid, "client", author, `${item.label} received`)],
+          };
+        }),
+      submitTestimonial: (pid, t) =>
+        setData((d) => {
+          const p = d.projects.find((x) => x.id === pid)!;
+          const handover = { ...handoverOf(p), testimonial: { ...t, at: now() } };
+          return {
+            ...d,
+            projects: d.projects.map((x) => (x.id === pid ? { ...x, handover } : x)),
+            messages: [...d.messages, event(d, pid, "client", t.name, `${firstName(t.name)} left a ${t.rating}-star testimonial`)],
+          };
+        }),
       postUpdate: (pid, u) =>
         setData((d) => ({
           ...d,

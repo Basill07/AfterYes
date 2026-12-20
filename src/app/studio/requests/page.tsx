@@ -6,6 +6,7 @@ import { useState } from "react";
 import { QuoteCard, RequestCard, RequestStatus } from "@/components/requests";
 import { useToast } from "@/components/toast";
 import { Button, Label, PageHead, Section, Skeleton, cx } from "@/components/ui";
+import { aiFallbackNote } from "@/lib/ai-client";
 import { formatWhen, money, requestLabel } from "@/lib/logic";
 import { STUDIO } from "@/lib/seed";
 import { SECTORS } from "@/lib/sectors";
@@ -79,7 +80,7 @@ function QuoteBuilder({ r }: { r: ClientRequest }) {
       const d = await res.json();
       if (!d.items) throw new Error();
       setQ({ summary: d.summary, items: d.items, tasks: d.tasks, days: d.days, source: d.source === "ai" ? "ai" : "template" });
-      if (d.source !== "ai") toast("AI is off in this demo, so this is a rough template quote. Adjust the numbers.");
+      if (d.source !== "ai") toast(aiFallbackNote(d.keySource, "this is a rough template quote"));
     } catch {
       toast("Could not scope the request. Start from a blank quote instead.");
     } finally {

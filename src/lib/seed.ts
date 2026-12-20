@@ -50,6 +50,10 @@ export function seedData(today = isoDate()): Data {
 
     // Kite Running Co.
     { id: "k1", clientId: "kite", projectId: "kite-camp", from: "agency", author: "Arjun", at: at(-10, 10, 0), text: "Ad creatives for the spring push.", images: ["/demo/kite-ads.svg"], confirm: { title: "Ad creatives", state: "approved", resolvedAt: at(-9, 9, 30) } },
+    { id: "k0a", clientId: "kite", projectId: "kite-landing", from: "agency", author: "Studio", at: at(-12, 17, 0), event: "Store launch page is complete. Support runs 30 days" },
+    { id: "k0b", clientId: "kite", projectId: "kite-landing", from: "agency", author: "Riya", at: at(-12, 17, 1), kind: "testimonial", text: "Thank you for trusting us with the store launch page, Sana. If you have a minute, a few words about working with us would mean a lot." },
+    { id: "k0c", clientId: "kite", projectId: "kite-landing", from: "client", author: "Sana Iqbal", at: at(-11, 9, 20), event: "Live landing page received" },
+    { id: "k0d", clientId: "kite", projectId: "kite-landing", from: "client", author: "Sana Iqbal", at: at(-11, 9, 21), event: "Design files received" },
     { id: "k2", clientId: "kite", from: "client", author: "Sana Iqbal", at: at(0, 11, 15), requestId: "r-summer", kind: "request" },
 
     // Orbit Labs
@@ -152,6 +156,33 @@ export function seedData(today = isoDate()): Data {
           { id: "k3", number: "INV-0133", label: "Final report", amount: 18000, due: d(3), dueLabel: "On report" },
         ],
         updates: [{ id: "w1", at: at(-5, 12, 0), author: "Arjun", title: "Campaign is live", text: "Ads went live on Monday. Click-through is 2.4%, about twice the running-shoe average.", images: ["/demo/kite-ads.svg"] }],
+      },
+      {
+        id: "kite-landing",
+        clientId: "kite",
+        title: "Store launch page",
+        sector: "web",
+        total: 45000,
+        startDate: d(-40),
+        launchDate: d(-12),
+        lead: "Riya",
+        contract: { source: "template", status: "signed", clauses: SECTORS.web.clauses, sentAt: d(-41), signature: typed("Sana Iqbal", -40) },
+        tasks: [t("Page design", "Riya", -30, "done"), t("Build", "Basil", -18, "done"), t("Launch", "Riya", -12, "done")],
+        invoices: [
+          { id: "kl1", number: "INV-0127", label: "Deposit", amount: 22500, due: d(-40), paidAt: d(-39) },
+          { id: "kl2", number: "INV-0128", label: "On launch", amount: 22500, due: d(-12), paidAt: d(-10) },
+        ],
+        updates: [],
+        completedAt: d(-12),
+        handover: {
+          supportDays: 30,
+          testimonialAskedAt: at(-12, 17, 1),
+          items: [
+            { id: "h1", label: "Live landing page", link: "https://kite.example/launch", handedAt: d(-12), receivedAt: d(-11) },
+            { id: "h2", label: "Design files", link: "https://figma.example/kite-launch", handedAt: d(-12), receivedAt: d(-11) },
+            { id: "h3", label: "Admin guide", handedAt: d(-12) },
+          ],
+        },
       },
       {
         id: "orbit-film",

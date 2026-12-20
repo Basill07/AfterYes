@@ -10,8 +10,9 @@ import { Kanban } from "@/components/project/kanban";
 import { ProgressFeed, UpdateComposer } from "@/components/progress";
 import { Table } from "@/components/table";
 import { useToast } from "@/components/toast";
+import { WrapUpStudio } from "@/components/wrap-up";
 import { Button, ButtonLink, Label, PageHead, Pill, Section, Skeleton, Stat } from "@/components/ui";
-import { type Step, clientOf, daysBetween, formatDate, formatStamp, isoDate, longestWait, money, progress, stageIndex, stageName, unpaidOf } from "@/lib/logic";
+import { type Step, clientOf, handoverOf, daysBetween, formatDate, formatStamp, isoDate, longestWait, money, progress, stageIndex, stageName, unpaidOf } from "@/lib/logic";
 import { SECTORS } from "@/lib/sectors";
 import { useStore } from "@/lib/store";
 
@@ -112,15 +113,19 @@ export function ProjectView() {
         />
       </Section>
 
+      <Section label="Wrap-up">
+        <WrapUpStudio p={p} c={c} />
+      </Section>
+
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-card p-5">
         <div className="flex-1">
           <h2 className="font-sans text-[14px] font-semibold tracking-normal">{p.completedAt ? `Completed on ${formatDate(p.completedAt)}` : "Finish the project"}</h2>
-          <p className="text-[13px] text-mute">{p.completedAt ? "The thank-you document is live in the client's account." : "Marks every task done and sends the thank-you document with review and referral asks."}</p>
+          <p className="text-[13px] text-mute">{p.completedAt ? "The thank-you document, handover checklist and support countdown are live in the client's account." : `Marks every task done, hands over the checklist, starts the ${handoverOf(p).supportDays}-day support period and asks for a testimonial in the chat.`}</p>
         </div>
         {p.completedAt ? (
           <ButtonLink href={`/portal/${c.id}/projects/${p.id}`}>View thank-you</ButtonLink>
         ) : (
-          <Button variant="primary" onClick={() => { complete(p.id); toast("Project complete. Thank-you sent."); }}>Mark complete</Button>
+          <Button variant="primary" onClick={() => { complete(p.id); toast("Project complete. Handover sent and testimonial requested."); }}>Mark complete</Button>
         )}
       </div>
     </>

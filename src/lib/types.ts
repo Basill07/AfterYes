@@ -67,6 +67,19 @@ export type Contract = {
 /** A progress report the studio posts to the client, with optional images. */
 export type Update = { id: string; at: string; title: string; text: string; images: string[]; author: string };
 
+/** One deliverable on the handover checklist. The studio marks it handed over, the client marks it received. */
+export type HandoverItem = { id: string; label: string; link?: string; handedAt?: string; receivedAt?: string };
+
+export type Testimonial = { rating: number; text: string; name: string; role?: string; publish: boolean; at: string };
+
+/** The wrap-up stage: what gets handed over, how long support lasts, and the testimonial ask. */
+export type Handover = {
+  items: HandoverItem[];
+  supportDays: number;
+  testimonialAskedAt?: string; // ISO datetime, set automatically when the project is completed
+  testimonial?: Testimonial;
+};
+
 export type Project = {
   id: string;
   clientId: string;
@@ -82,6 +95,7 @@ export type Project = {
   updates: Update[];
   completedAt?: string;
   fromRequest?: string;
+  handover?: Handover;
 };
 
 export type ConfirmState = "pending" | "approved" | "changes";
@@ -102,7 +116,7 @@ export type Message = {
   images?: string[];
   confirm?: Confirm;
   requestId?: string;
-  kind?: "request" | "quote";
+  kind?: "request" | "quote" | "testimonial";
   event?: string;
 };
 

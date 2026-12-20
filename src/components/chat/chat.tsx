@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { chatOf, clientProjects, formatWhen } from "@/lib/logic";
+import { aiFallbackNote } from "@/lib/ai-client";
+import { chatOf, chatTranscript, clientProjects, formatWhen, handoverOf } from "@/lib/logic";
+import { STUDIO } from "@/lib/seed";
 import { useStore } from "@/lib/store";
 import type { Message } from "@/lib/types";
 import { Attachments, Gallery, ImagePicker } from "../gallery";
 import { QuoteCard, RequestCard } from "../requests";
 import { useToast } from "../toast";
+import { TestimonialForm, TestimonialQuote } from "../wrap-up";
 import { Button, Label, Pill, cx } from "../ui";
 
 type Side = "agency" | "client";
@@ -50,9 +53,28 @@ export function Chat({ clientId, side, me, initialProject, className }: { client
         projects={projects.map((p) => ({ id: p.id, title: p.title }))}
         defaultProject={filter !== "all" ? filter : initialProject ?? projects.find((p) => !p.completedAt)?.id}
         onSend={(x) => send({ clientId, from: side, author: me, ...x })}
+        suggest={side === "agency" && all.some((m) => !m.event) ? (draft) => suggestReplies(chatTranscript(data, clientId), draft, me, data.clients.find((c) => c.id === clientId)?.company ?? "") : undefined}
       />
     </div>
   );
+}
+
+type Suggestions = { replies: string[]; note?: string };
+
+/** Asks Claude for three replies the studio could send next. */
+async function suggestReplies(transcript: string, draft: string, me: string, client: string): Promise<Suggestions> {
+  try {
+    const res = await fetch("/api/ai/reply", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ transcript, draft, me, client, studio: STUDIO.name }),
+    });
+    const d = await res.json();
+    if (d.replies?.length) return { replies: d.replies };
+    return { replies: [], note: aiFallbackNote(d.keySource, "there are no suggestions") };
+  } catch {
+    return { replies: [], note: "Could not reach the AI assistant. Try again." };
+  }
 }
 
 function Item({ m, side, me, showTag, prev }: { m: Message; side: Side; me: string; showTag: boolean; prev?: Message }) {
@@ -82,6 +104,8 @@ function Item({ m, side, me, showTag, prev }: { m: Message; side: Side; me: stri
         <div className="w-[min(460px,80vw)]"><RequestCard r={req} side={side} /></div>
       ) : req && m.kind === "quote" ? (
         <div className="w-[min(460px,80vw)]"><QuoteCard r={req} side={side} author={me} /></div>
+      ) : m.kind === "testimonial" && p ? (
+        <TestimonialCard m={m} side={side} pid={p.id} />
       ) : m.confirm ? (
         <ConfirmCard m={m} side={side} />
       ) : (
@@ -91,6 +115,34 @@ function Item({ m, side, me, showTag, prev }: { m: Message; side: Side; me: stri
         </div>
       )}
       {showTag && p && <span className="text-[10.5px] tracking-[0.12em] text-faint uppercase">{p.title}</span>}
+    </div>
+  );
+}
+
+/** The automatic testimonial request sent when a project is completed. The client answers in place. */
+function TestimonialCard({ m, side, pid }: { m: Message; side: Side; pid: string }) {
+  const { data, project } = useStore();
+  const [open, setOpen] = useState(false);
+  const p = project(pid)!;
+  const c = data.clients.find((x) => x.id === p.clientId)!;
+  const t = handoverOf(p).testimonial;
+  return (
+    <div className="flex w-[min(460px,80vw)] flex-col gap-3 rounded-xl border border-line2 bg-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <Label as="p">Testimonial request</Label>
+          <h3 className="mt-1 font-sans text-[15px] font-semibold tracking-normal">How was working on {p.title.toLowerCase()}?</h3>
+        </div>
+        {t ? <Pill tone="solid">Received</Pill> : <Pill tone="warn">Waiting</Pill>}
+      </div>
+      {m.text && <p className="text-[13px] leading-relaxed text-mute">{m.text}</p>}
+      {t ? (
+        <TestimonialQuote t={t} />
+      ) : side === "client" ? (
+        open ? <TestimonialForm p={p} c={c} /> : <div><Button variant="primary" onClick={() => setOpen(true)}>Write a testimonial</Button></div>
+      ) : (
+        <p className="text-[12px] text-faint">Sent automatically when the project was completed.</p>
+      )}
     </div>
   );
 }
@@ -144,8 +196,23 @@ function ConfirmCard({ m, side }: { m: Message; side: Side }) {
   );
 }
 
-function Composer({ side, projects, defaultProject, onSend }: { side: Side; projects: { id: string; title: string }[]; defaultProject?: string; onSend: (x: { projectId?: string; text?: string; images?: string[]; confirm?: string }) => void }) {
+function Composer({
+  side,
+  projects,
+  defaultProject,
+  onSend,
+  suggest,
+}: {
+  side: Side;
+  projects: { id: string; title: string }[];
+  defaultProject?: string;
+  onSend: (x: { projectId?: string; text?: string; images?: string[]; confirm?: string }) => void;
+  suggest?: (draft: string) => Promise<Suggestions>;
+}) {
+  const toast = useToast();
   const [text, setText] = useState("");
+  const [ideas, setIdeas] = useState<string[]>([]);
+  const [thinking, setThinking] = useState(false);
   const [images, setImages] = useState<string[]>([]);
   const [pid, setPid] = useState(defaultProject ?? "");
   const [confirm, setConfirm] = useState(false);
@@ -160,6 +227,16 @@ function Composer({ side, projects, defaultProject, onSend }: { side: Side; proj
     setImages([]);
     setTitle("");
     setConfirm(false);
+    setIdeas([]);
+  }
+
+  async function getIdeas() {
+    if (!suggest) return;
+    setThinking(true);
+    const r = await suggest(text);
+    setThinking(false);
+    setIdeas(r.replies);
+    if (r.note) toast(r.note);
   }
 
   return (
@@ -169,6 +246,24 @@ function Composer({ side, projects, defaultProject, onSend }: { side: Side; proj
           <Label as="span" className="flex-none">Confirm</Label>
           <label htmlFor="confirm-title" className="sr-only">What should the client confirm?</label>
           <input id="confirm-title" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What should they confirm? e.g. Final logo" className="min-h-9 flex-1 rounded-full border border-line2 bg-card px-3.5 text-base sm:text-[13px]" />
+        </div>
+      )}
+      {ideas.length > 0 && (
+        <div className="flex flex-col gap-1.5" aria-label="Suggested replies">
+          <div className="flex items-center justify-between">
+            <Label as="p">✦ Suggested replies</Label>
+            <button type="button" onClick={() => setIdeas([])} className="text-[12px] text-faint hover:text-ink">Dismiss</button>
+          </div>
+          {ideas.map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => { setText(r); setIdeas([]); }}
+              className="rounded-lg border border-line2 bg-card px-3 py-2 text-left text-[13px] leading-relaxed text-mute transition hover:border-ink hover:text-ink"
+            >
+              {r}
+            </button>
+          ))}
         </div>
       )}
       <Attachments images={images} onRemove={(i) => setImages((xs) => xs.filter((_, j) => j !== i))} />
@@ -204,6 +299,9 @@ function Composer({ side, projects, defaultProject, onSend }: { side: Side; proj
             <span className={cx("size-3 rounded-full border", confirm ? "border-ink bg-ink" : "border-line2")} />
             Ask for confirmation
           </button>
+        )}
+        {suggest && !confirm && (
+          <Button type="button" variant="ghost" onClick={getIdeas} disabled={thinking}>{thinking ? "Thinking…" : "✦ Suggest replies"}</Button>
         )}
         <Button type="submit" variant="primary" disabled={!ok} className="ml-auto">{confirm ? "Send for confirmation" : "Send"}</Button>
       </div>

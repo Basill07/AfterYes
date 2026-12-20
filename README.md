@@ -42,7 +42,8 @@ When a client says yes, a studio invites them to their own AfterYes account. One
 Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Claude API (structured outputs) · pdf-lib · Vercel
 
 - `src/lib/store.tsx`: the demo data store (browser storage) and every workflow action
-- `src/app/api/ai/*`: contract drafting and quote scoping with Claude, each with a template fallback
+- `src/app/api/ai/*`: weekly summaries, contract drafts, chat reply suggestions and quote scoping with Claude, each with a template fallback
+- `src/lib/ai.ts`, `src/lib/secrets.ts`: picks the API key per request (the agency's own key, else the server's demo key) and encrypts stored keys with AES-256-GCM
 - `src/lib/pdf.ts`: contract PDF and signature certificate
 
 ## Run locally
@@ -52,4 +53,17 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. To turn on the AI features, set `ANTHROPIC_API_KEY` in `.env.local`. Without it, every AI button falls back to a template so the demo always works.
+Open http://localhost:3000.
+
+### AI assistant
+
+Each agency can connect its own Anthropic API key under **Studio → Settings → Connect AI assistant**. The key is checked with Anthropic, encrypted with AES-256-GCM and stored in an httpOnly cookie scoped to `/api`, so browser scripts can't read it and no route ever returns it (the settings page only sees the last four characters). Clients never see AI settings.
+
+Environment variables (`.env.local`, or the Vercel project settings):
+
+| Variable | What it does |
+|---|---|
+| `AFTERYES_SECRET` | Long random string used to encrypt stored keys. Required in production; generate one with `openssl rand -base64 32`. |
+| `ANTHROPIC_API_KEY` | Optional demo key. Used when the agency has not connected its own, so visitors can try the AI features without a key. |
+
+With neither key, every AI button falls back to a template so the demo always works.
