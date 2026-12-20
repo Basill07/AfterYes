@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { ContractDoc, ContractStatus, DownloadContract } from "@/components/contract-doc";
 import { useToast } from "@/components/toast";
 import { Button, Label, PageHead, Section, Skeleton, cx } from "@/components/ui";
+import { aiFallbackNote } from "@/lib/ai-client";
 import { clientOf, formatDate, money } from "@/lib/logic";
 import { readAsDataUrl } from "@/lib/media";
 import { STUDIO } from "@/lib/seed";
@@ -62,7 +63,7 @@ export default function ContractBuilder() {
       const d = await res.json();
       if (!d.clauses) throw new Error(d.error);
       updateContract(p.id, { source: d.source === "ai" ? "ai" : "template", clauses: d.clauses, instructions: notes, file: undefined });
-      toast(d.source === "ai" ? `Claude drafted ${d.clauses.length} clauses. Edit anything below.` : "AI is off in this demo, so your notes were added to the sector template.");
+      toast(d.source === "ai" ? `Claude drafted ${d.clauses.length} clauses. Edit anything below.` : aiFallbackNote(d.keySource, "your notes were added to the sector template"));
     } catch {
       toast("Could not draft the contract. Try again.");
     } finally {

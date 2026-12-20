@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   if (!b?.title || !b.details) return Response.json({ error: "Missing request" }, { status: 400 });
   const kind = b.kind === "new" ? "new" : "change";
 
-  const ai = await askJson<Draft>(
+  const { data: ai, source } = await askJson<Draft>(
     "You help a small creative studio in India price client requests. Turn the request into a clear, scoped quote. " +
       "summary: 1 to 2 plain sentences saying exactly what is included. items: 2 to 5 priced line items in whole rupees, typical for a mid-size Indian studio. " +
       "tasks: 2 to 5 short task names (2 to 4 words) for the project tracker. days: realistic working time in calendar days. " +
@@ -33,6 +33,6 @@ export async function POST(req: Request) {
     `Client: ${b.client}\nType: ${kind === "change" ? `change to the existing project "${b.project}" (${b.sector})` : "new project"}\nRequest: ${b.title}\nDetails: ${b.details.slice(0, 3000)}\nBudget: ${b.budget || "not given"}`,
     schema,
   );
-  if (ai?.items?.length) return Response.json({ ...ai, days: Math.max(1, ai.days), source: "ai" });
-  return Response.json({ ...templateQuote(b.title, b.details, kind), source: "template" });
+  if (ai?.items?.length) return Response.json({ ...ai, days: Math.max(1, ai.days), source: "ai", keySource: source });
+  return Response.json({ ...templateQuote(b.title, b.details, kind), source: "template", keySource: source });
 }

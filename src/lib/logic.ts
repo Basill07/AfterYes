@@ -131,6 +131,44 @@ export function progressFacts(d: Data, p: Project, today = isoDate()): string {
   return parts.join(" ");
 }
 
+/**
+ * Everything Claude needs for a weekly summary: the step plan with dates and status,
+ * and the last week of chat for this project. Plain text so it reads well in a prompt.
+ */
+export function weeklyContext(d: Data, p: Project, today = isoDate()): string {
+  const weekAgo = addDays(today, -7);
+  const steps = p.tasks.map((t) => `- [${t.status === "done" ? "done" : t.status === "doing" ? "in progress" : "not started"}] ${t.title} (due ${formatDate(t.due)})`);
+  const chat = chatOf(d, p.clientId)
+    .filter((m) => (!m.projectId || m.projectId === p.id) && m.at.slice(0, 10) >= weekAgo)
+    .slice(-25)
+    .map((m) => {
+      const when = formatDate(m.at.slice(0, 10));
+      if (m.event) return `${when} · event: ${m.event}`;
+      if (m.confirm) return `${when} · ${m.author} asked the client to confirm "${m.confirm.title}" (${m.confirm.state}${m.confirm.note ? `: "${m.confirm.note}"` : ""})`;
+      return `${when} · ${m.author} (${m.from === "agency" ? "studio" : "client"}): ${(m.text ?? "[images]").slice(0, 300)}`;
+    });
+  return [
+    `Project: ${p.title}. Launch date: ${formatDate(p.launchDate)}. Today: ${formatDate(today)}.`,
+    `Steps:\n${steps.join("\n") || "- none yet"}`,
+    `Chat from the last 7 days:\n${chat.join("\n") || "- no messages"}`,
+    `Short summary from the tracker: ${progressFacts(d, p, today)}`,
+  ].join("\n\n");
+}
+
+/** The last messages in a client's chat, oldest first, for reply suggestions. */
+export function chatTranscript(d: Data, clientId: string, limit = 20): string {
+  return chatOf(d, clientId)
+    .filter((m) => !m.event)
+    .slice(-limit)
+    .map((m) => {
+      const who = `${m.author} (${m.from === "agency" ? "studio" : "client"})`;
+      if (m.confirm) return `${who}: [asked to confirm "${m.confirm.title}", now ${m.confirm.state}${m.confirm.note ? `, note: "${m.confirm.note}"` : ""}]`;
+      if (m.kind) return `${who}: [${m.kind} card]`;
+      return `${who}: ${(m.text ?? "[sent images]").slice(0, 500)}`;
+    })
+    .join("\n");
+}
+
 /* ---------- Builders ---------- */
 
 export type Step = { id: string; title: string; owner: string; due: string };

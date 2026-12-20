@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   if (!b || !instructions) return Response.json({ error: "Missing instructions" }, { status: 400 });
   const pack = SECTORS[b.sector ?? "custom"] ?? SECTORS.custom;
 
-  const ai = await askJson<{ clauses: Clause[] }>(
+  const { data: ai, source } = await askJson<{ clauses: Clause[] }>(
     "You draft short, plain-English service contracts for a creative studio in India. " +
       "Write 6 to 9 clauses that a client can read in two minutes: scope, timeline, the client's responsibilities, revisions, payment, ownership and anything the instructions ask for. " +
       "Each clause has a short title (1 to 3 words) and a body of 1 to 3 sentences. Use the facts given and never invent prices or dates that are not given. " +
@@ -36,10 +36,10 @@ export async function POST(req: Request) {
     `Studio: ${b.studio}\nClient: ${b.client}\nProject: ${b.project} (${pack.name})\nTotal fee: ₹${b.total}\nDates: ${b.start} to ${b.end}\nPayment plan: ${b.payments}\n\nThe studio's instructions:\n${instructions}`,
     schema,
   );
-  if (ai?.clauses?.length) return Response.json({ clauses: ai.clauses.slice(0, 12), source: "ai" });
+  if (ai?.clauses?.length) return Response.json({ clauses: ai.clauses.slice(0, 12), source: "ai", keySource: source });
 
   // Template fallback: sector clauses plus the instructions as special terms.
   const terms = instructions.split(/\n+|(?<=\.)\s+/).map((s) => s.trim()).filter(Boolean);
   const clauses: Clause[] = [...pack.clauses, { title: "Special terms", body: terms.map((t) => (/[.!?]$/.test(t) ? t : t + ".")).join(" ") }];
-  return Response.json({ clauses, source: "template" });
+  return Response.json({ clauses, source: "template", keySource: source });
 }
