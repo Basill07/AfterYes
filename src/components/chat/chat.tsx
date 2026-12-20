@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { aiFallbackNote } from "@/lib/ai-client";
-import { chatOf, chatTranscript, clientProjects, formatWhen } from "@/lib/logic";
+import { chatOf, chatTranscript, clientProjects, formatWhen, handoverOf } from "@/lib/logic";
 import { STUDIO } from "@/lib/seed";
 import { useStore } from "@/lib/store";
 import type { Message } from "@/lib/types";
 import { Attachments, Gallery, ImagePicker } from "../gallery";
 import { QuoteCard, RequestCard } from "../requests";
 import { useToast } from "../toast";
+import { TestimonialForm, TestimonialQuote } from "../wrap-up";
 import { Button, Label, Pill, cx } from "../ui";
 
 type Side = "agency" | "client";
@@ -103,6 +104,8 @@ function Item({ m, side, me, showTag, prev }: { m: Message; side: Side; me: stri
         <div className="w-[min(460px,80vw)]"><RequestCard r={req} side={side} /></div>
       ) : req && m.kind === "quote" ? (
         <div className="w-[min(460px,80vw)]"><QuoteCard r={req} side={side} author={me} /></div>
+      ) : m.kind === "testimonial" && p ? (
+        <TestimonialCard m={m} side={side} pid={p.id} />
       ) : m.confirm ? (
         <ConfirmCard m={m} side={side} />
       ) : (
@@ -112,6 +115,34 @@ function Item({ m, side, me, showTag, prev }: { m: Message; side: Side; me: stri
         </div>
       )}
       {showTag && p && <span className="text-[10.5px] tracking-[0.12em] text-faint uppercase">{p.title}</span>}
+    </div>
+  );
+}
+
+/** The automatic testimonial request sent when a project is completed. The client answers in place. */
+function TestimonialCard({ m, side, pid }: { m: Message; side: Side; pid: string }) {
+  const { data, project } = useStore();
+  const [open, setOpen] = useState(false);
+  const p = project(pid)!;
+  const c = data.clients.find((x) => x.id === p.clientId)!;
+  const t = handoverOf(p).testimonial;
+  return (
+    <div className="flex w-[min(460px,80vw)] flex-col gap-3 rounded-xl border border-line2 bg-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <Label as="p">Testimonial request</Label>
+          <h3 className="mt-1 font-sans text-[15px] font-semibold tracking-normal">How was working on {p.title.toLowerCase()}?</h3>
+        </div>
+        {t ? <Pill tone="solid">Received</Pill> : <Pill tone="warn">Waiting</Pill>}
+      </div>
+      {m.text && <p className="text-[13px] leading-relaxed text-mute">{m.text}</p>}
+      {t ? (
+        <TestimonialQuote t={t} />
+      ) : side === "client" ? (
+        open ? <TestimonialForm p={p} c={c} /> : <div><Button variant="primary" onClick={() => setOpen(true)}>Write a testimonial</Button></div>
+      ) : (
+        <p className="text-[12px] text-faint">Sent automatically when the project was completed.</p>
+      )}
     </div>
   );
 }

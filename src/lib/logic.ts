@@ -1,5 +1,5 @@
 import { SECTORS } from "./sectors";
-import type { Client, ClientRequest, Data, Invoice, Message, Project, SectorId } from "./types";
+import type { Client, ClientRequest, Data, Handover, Invoice, Message, Project, SectorId } from "./types";
 
 export const STAGES = ["Contract", "Kick-off", "In progress", "Review", "Done"] as const;
 
@@ -108,6 +108,24 @@ export function clientTodos(d: Data, cid: string) {
     quotes: quotesWaiting(d, cid),
     invoices: ps.filter((p) => p.contract.status === "signed").flatMap((p) => p.invoices.filter((i) => !i.paidAt && i.due <= addDays(isoDate(), 3)).map((i) => ({ p, i }))),
   };
+}
+
+/* ---------- Wrap-up ---------- */
+
+export const SUPPORT_OPTIONS = [14, 30, 60, 90];
+
+/** The project's handover. Projects made before the wrap-up stage get one from their sector's deliverables. */
+export function handoverOf(p: Project): Handover {
+  return p.handover ?? { items: SECTORS[p.sector].deliverables.map((label) => ({ id: label, label })), supportDays: 30 };
+}
+
+/** Support period after completion: end date, days left and how much has been used (0 to 1). Null until the project is complete. */
+export function supportInfo(p: Project, today = isoDate()) {
+  if (!p.completedAt) return null;
+  const h = handoverOf(p);
+  const ends = addDays(p.completedAt, h.supportDays);
+  const left = Math.max(0, daysBetween(today, ends));
+  return { ends, left, used: Math.min(1, Math.max(0, 1 - left / h.supportDays)), active: left > 0 };
 }
 
 /** Plain-language progress note built from the tracker and confirmations. The AI version rewrites this. */
